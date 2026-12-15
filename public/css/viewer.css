@@ -152,7 +152,6 @@ input[type=range] { height: 28px; }
     #pattern .review-dot { font-size: 0; }
 }
 #guide strong::before { box-shadow: 0 0 0 3px #ad1672; }
-#lining-warning { color: #982425; font-weight: 600; }
 .markers circle { stroke: #ad1672; stroke-width: 13; fill: none; pointer-events: all; }
 @media (max-width: 44rem) {
     #knots { grid-template-columns: 1fr 1fr; font-size: .82rem; }

@@ -122,12 +122,6 @@ function showReference(id, family) {
     if (!bswLink.hidden) bswLink.href = bswDiagramBase + bswFamilies[family] + '_' + id.split('_').at(-1) + '.svg';
     const crosses = liningCrosses[id];
     document.querySelector('#lining-guide').hidden = !crosses;
-    const warning = document.querySelector('#lining-warning');
-    warning.textContent = {
-        LN_80: 'The drawing goes from bottom hole 10 to 14. The guide’s written notes say 9 to 14.',
-    }[id] || '';
-    if (warning.textContent) warning.textContent = t(warning.textContent, '图中从拍底 10 号孔穿至 14 号孔，指南文字则写为 9 号孔至 14 号孔。');
-    warning.hidden = !warning.textContent;
     const drawing = document.querySelector('#lining-diagram');
     drawing.hidden = !crosses;
     if (!drawing.hidden) {
