@@ -28,6 +28,19 @@
                 <label for="pattern" id="count">Stringing pattern</label>
                 <select id="pattern"></select>
                 <p id="status" role="status"></p>
+                <aside id="guide" hidden>
+                    <details>
+                        <summary><span id="light"></span></summary>
+                        <div class="key">
+                            <span data-state="verified">Manufacturer verified</span>
+                            <span data-state="pending">Pending verification</span>
+                            <span data-state="conflict">Discrepancy identified</span>
+                        </div>
+                        <p>Check your exact model before stringing. Markers follow the original pattern notes.</p>
+                    </details>
+                    <strong>Tie-off holes</strong>
+                    <div id="knots"></div>
+                </aside>
                 <div id="diagram"></div>
                 <fieldset id="progress" disabled>
                     <legend>Path walkthrough</legend>
@@ -48,6 +61,7 @@
                     <legend>Visible layers</legend>
                     <label><input id="show-vertical" type="checkbox" checked> <span id="vertical-layer-label">Short-side path</span></label>
                     <label><input id="show-horizontal" type="checkbox" checked> <span id="horizontal-layer-label">Long-side path</span></label>
+                    <label><input id="show-knots" type="checkbox" checked> Tie-off markers</label>
                     <label><input id="show-labels" type="checkbox" checked> Hole labels</label>
                     <label><input id="show-arrows" type="checkbox" checked> Direction arrows</label>
                 </fieldset>

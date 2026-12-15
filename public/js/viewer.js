@@ -14,6 +14,66 @@ const showArrows = document.querySelector('#show-arrows');
 
 let pendingLoad;
 let currentPattern;
+const guide = document.querySelector('#guide');
+const showKnots = document.querySelector('#show-knots');
+const light = document.querySelector('#light');
+const knots = document.querySelector('#knots');
+
+// As viewed on screen. First letter is top/bottom, second is left/right.
+// Each pair follows the short/long or mains/crosses order in the notes.
+const tieOffs = {
+    SZ_72: 'BL8 TR6', SZ_76_V1: 'BL8 TL6', SZ_76_V2: 'BL8 TL5', SZ_80: 'BR6 TL6',
+    VT_72: 'BL8 TR6', VT_76_V1: 'BL8 TL6', VT_76_V2: 'BL8 TL5', VT_80: 'BL6 TR6',
+    LN_72: 'BR8 TL6', LN_76_V1: 'BR8 TR6', LN_76_V2: 'BR8 TR5', LN_80: 'BR6 TL6',
+    HBB_72: 'BL8 TR6', HBB_76_V1: 'BL8 TL6', HBB_76_V2: 'BL8 TL5', HBB_80: 'BR6 TL6',
+    HBP_V1_72: 'BR8 TL6', HBP_V1_76_V1: 'BR8 TR6', HBP_V1_76_V2: 'BR8 TR5', HBP_V1_80: 'TR6 BL6',
+    HBP_V2_72: 'BR8 TL6', HBP_V2_76_V1: 'BR7 TL6', HBP_V2_76_V2: 'BR8 TR5', HBP_V2_80: 'BR6 TL6',
+};
+for (const family of ['YY', 'ZZ']) {
+    tieOffs[family + '_72'] = 'BL8 BR8 BL7 TL5';
+    tieOffs[family + '_76_V1'] = tieOffs[family + '_76_V2'] = 'BL8 BR8 BL7 TR5';
+    tieOffs[family + '_80'] = 'BL6 BR6 BL5 TL6';
+}
+
+// Assign verified or conflict only after comparing a manufacturer reference.
+const reviews = {};
+
+function showGuide(svg, id) {
+    const state = reviews[id] ?? 'pending';
+    light.dataset.state = state;
+    light.textContent = guide.querySelector('.key [data-state="' + state + '"]').textContent;
+    const markers = document.createElementNS(svg.namespaceURI, 'g');
+    markers.classList.add('markers');
+    currentPattern.markers = markers;
+    svg.append(markers);
+    knots.replaceChildren();
+    const codes = tieOffs[id].split(' ');
+    const holes = [...currentPattern.labels.querySelectorAll('circle[r="25"]')];
+    const roles = codes.length === 4 ? ['Mains', 'Mains', 'Cross', 'Cross'] : ['Short', 'Long'];
+    codes.forEach(([end, side, number], i) => {
+        const top = end === 'T';
+        const left = side === 'L';
+        // Each original 2400 × 3200 drawing numbers outward from the centre.
+        const row = holes.filter(hole => (hole.cx.baseVal.value < 1200) === left &&
+            (hole.cy.baseVal.value < 1500) === top);
+        row.sort((a, b) => (left ? -1 : 1) * (a.cx.baseVal.value - b.cx.baseVal.value));
+        const hole = row[number - 1];
+        const label = roles[i] + ' · ' + (top ? 'Top ' : 'Bottom ') + (left ? 'left ' : 'right ') + number;
+        const item = document.createElement('div');
+        item.textContent = label;
+        knots.append(item);
+        const ring = document.createElementNS(svg.namespaceURI, 'circle');
+        ring.setAttribute('cx', hole.getAttribute('cx'));
+        ring.setAttribute('cy', hole.getAttribute('cy'));
+        ring.setAttribute('r', '35');
+        const title = document.createElementNS(svg.namespaceURI, 'title');
+        title.textContent = label;
+        ring.append(title);
+        markers.append(ring);
+    });
+    guide.hidden = false;
+}
+
 
 function measurePath(path) {
     const length = path.getTotalLength();
@@ -35,12 +95,14 @@ function updateDiagram() {
     }
     drawPath(currentPattern.horizontalPath, horizontalProgress.valueAsNumber,
         showHorizontal.checked, currentPattern.horizontalDirection);
+    currentPattern.markers.style.display = showKnots.checked ? "" : "none";
     currentPattern.labels.style.display = showLabels.checked ? '' : 'none';
     currentPattern.arrows.style.display = showArrows.checked ? '' : 'none';
 }
 
 async function loadPattern() {
     stopPlayback();
+    guide.hidden = true;
     verticalProgress.value = horizontalProgress.value = 100;
     pendingLoad?.abort();
     const controller = new AbortController();
@@ -95,6 +157,7 @@ async function loadPattern() {
             labels: svg.querySelector('#LableLayer'),
             arrows: svg.querySelector('#ArrowLayer'),
         };
+        showGuide(svg, option.value);
         buildSteps();
         updateDiagram();
 
