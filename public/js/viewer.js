@@ -38,6 +38,45 @@ for (const family of ['YY', 'ZZ']) {
 // Assign verified or conflict only after comparing a manufacturer reference.
 const reviews = {};
 
+// Estimated short-side or mains allocation from a 10 m packet, in mm.
+const firstLength = {
+    SZ: 3300, VT: 3000, LN: 3000, HBB: 4100,
+    HBP_V1: 4000, HBP_V2: 3300, YY: 5500, ZZ: 4800,
+};
+const racketInput = document.querySelector('#racket-mm');
+
+function updatePreparation() {
+    const option = pattern.selectedOptions[0];
+    if (!option) return;
+    const first = firstLength[option.dataset.family];
+    const onePiece = option.hasAttribute('data-short-long');
+    const names = onePiece ? ['Short side', 'Long side'] : ['Mains', 'Crosses'];
+    const mm = racketInput.valueAsNumber;
+    const valid = Number.isFinite(mm) && racketInput.validity.valid;
+    // Round the total once so the two displayed portions always add up.
+    const halves = Math.round(20000 / mm);
+    const start = Math.round(2 * first / mm);
+    const counts = [start, halves - start, halves];
+    const body = document.querySelector('#split');
+    body.replaceChildren();
+    for (const [i, length] of [first, 10000 - first, 10000].entries()) {
+        const row = body.insertRow();
+        const heading = document.createElement('th');
+        heading.scope = 'row';
+        heading.textContent = names[i] ?? 'Total';
+        row.append(heading);
+        row.insertCell().textContent = (length / 1000).toFixed(1) + ' m';
+        row.insertCell().textContent = valid ? String(counts[i] / 2).replace('.5', '½') : '—';
+    }
+    document.querySelector('#conversion').textContent = valid
+        ? 'Rounded total ≈ ' + Number((halves * mm / 2000).toFixed(4)) + ' m. Use metres for a 10 m packet.'
+        : 'Enter a whole length from 300 to 800 mm.';
+    document.querySelector('#piece-note').textContent = onePiece
+        ? 'Keep the string in one piece. Measure the short side from one end and leave the rest for the long side.'
+        : 'Use separate pieces for the mains and crosses.';
+}
+racketInput.addEventListener('input', updatePreparation);
+
 function showGuide(svg, id) {
     const state = reviews[id] ?? 'pending';
     light.dataset.state = state;
@@ -71,6 +110,7 @@ function showGuide(svg, id) {
         ring.append(title);
         markers.append(ring);
     });
+    updatePreparation();
     guide.hidden = false;
 }
 
@@ -197,6 +237,7 @@ function filterPatterns() {
             const keywords = (title + ' ' + id).toLowerCase();
             if (!terms.every(term => keywords.includes(term))) continue;
             const option = new Option(title, id, false, id === previous);
+            option.dataset.family = code;
             option.toggleAttribute('data-short-long', !['YY', 'ZZ'].includes(code));
             pattern.add(option);
         }
