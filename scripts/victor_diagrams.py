@@ -4,7 +4,7 @@ Internal A/B keys indicate top/bottom on either side. Angles are illustrative.
 from yonex_diagrams import render
 
 # Holes in main pass order, top and bottom cross omissions, then knot locations.
-# Uncertain readings are flagged in both the viewer and standalone diagrams.
+# Victor 88 shared holes and D13 tie-off confirmed by the library owner.
 layouts = {
     70: ([1,2,3,4,5,6,8,9,11,12], [1,2,3,4,5,6,7,8,9,11],
          7, [8,11], 8, [], 'A11', 1, 'A5', 'B6', 20,
@@ -20,7 +20,7 @@ layouts = {
          'Start crosses at B8. Tie the starting tail at B5. Finish at A6.'),
     88: ([1,2,3,4,5,6,7,9,11,15,13], [1,2,3,4,5,6,7,8,9,13,11],
          8, [9,11,13], 10, [11], 'B8', -1, 'B13', 'A6', 24,
-         'Start crosses at D10. Tie the starting tail at D13 after three crosses. Finish at C6. Shared holes still need confirmation.'),
+         'Start crosses at D10. Tie the starting tail at D13 after three crosses. Finish at C6.'),
 }
 
 
