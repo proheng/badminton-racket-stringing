@@ -37,6 +37,13 @@ for (const family of ['YY', 'ZZ']) {
 
 // Assign verified or conflict only after comparing a manufacturer reference.
 const reviews = {};
+const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
+
+function reviewFor(id) {
+    const state = reviews[id] ?? 'pending';
+    const label = guide.querySelector('.key [data-state="' + state + '"]').textContent;
+    return { state, label, dot: reviewDots[state] };
+}
 
 // Approximate share of the string used by the short side or mains.
 const firstShare = {
@@ -76,9 +83,9 @@ function updatePreparation() {
 racketInput.addEventListener('input', updatePreparation);
 
 function showGuide(svg, id) {
-    const state = reviews[id] ?? 'pending';
-    light.dataset.state = state;
-    light.textContent = guide.querySelector('.key [data-state="' + state + '"]').textContent;
+    const review = reviewFor(id);
+    light.dataset.state = review.state;
+    light.textContent = review.label;
     const markers = document.createElementNS(svg.namespaceURI, 'g');
     markers.classList.add('markers');
     currentPattern.markers = markers;
@@ -181,7 +188,7 @@ async function loadPattern() {
         const svg = source.querySelector('.svg-content > svg');
         const frame = svg.querySelector('#racketframe');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', `${option.textContent} stringing diagram`);
+        svg.setAttribute('aria-label', `${option.dataset.name} stringing diagram`);
         diagram.replaceChildren(svg);
 
         const verticalPaths = [measurePath(frame.querySelector('#vLeftLine'))];
@@ -204,7 +211,7 @@ async function loadPattern() {
         notesSection.hidden = false;
         progress.disabled = false;
         layers.disabled = false;
-        status.textContent = `${option.textContent} loaded.`;
+        status.textContent = `${option.dataset.name} loaded.`;
     } catch (error) {
         if (controller.signal.aborted) return;
         currentPattern = undefined;
@@ -234,7 +241,11 @@ function filterPatterns() {
             const title = name + ' · ' + count + ' holes' + (version ? ' · ' + version : '');
             const keywords = (title + ' ' + id).toLowerCase();
             if (!terms.every(term => keywords.includes(term))) continue;
-            const option = new Option(title, id, false, id === previous);
+            const review = reviewFor(id);
+            // Native mobile pickers render option text without custom HTML.
+            const option = new Option(review.dot + ' ' + title, id, false, id === previous);
+            option.dataset.name = title;
+            option.setAttribute('aria-label', title + ', ' + review.label);
             option.dataset.family = code;
             option.toggleAttribute('data-short-long', !['YY', 'ZZ'].includes(code));
             pattern.add(option);
