@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Badminton Racket Stringing</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="./css/viewer.css">
     <script src="./js/viewer.js" defer></script>
 </head>
@@ -17,19 +18,30 @@
 
         <div class="viewer">
             <section aria-label="Viewer controls">
-                <label for="pattern">Stringing pattern</label>
-                <select id="pattern">
-                    <option value="SZ_76_V1" data-short-long>SZ · 76 holes · V1</option>
-                    <option value="YY_72">Yonex · 72 holes</option>
-                    <option value="ZZ_80">ZZ · 80 holes</option>
-                </select>
-
+                <div class="filters">
+                    <input type="search" id="search" aria-label="Search patterns" placeholder="Search patterns">
+                    <select id="holes" aria-label="Hole count">
+                        <option value="">All holes</option>
+                        <option>72</option><option>76</option><option>80</option>
+                    </select>
+                </div>
+                <label for="pattern" id="count">Stringing pattern</label>
+                <select id="pattern"></select>
+                <p id="status" role="status"></p>
+                <div id="diagram"></div>
                 <fieldset id="progress" disabled>
-                    <legend>Stringing progress</legend>
+                    <legend>Path walkthrough</legend>
+                    <div class="buttons">
+                        <button id="back">Back</button>
+                        <button id="play">Play</button>
+                        <button id="next">Next</button>
+                        <button id="reset">Reset</button>
+                    </div>
+                    <output id="step"></output>
                     <label for="vertical-progress" id="vertical-label">Short-side progress</label>
-                    <input id="vertical-progress" type="range" min="0" max="100" value="100">
+                    <input id="vertical-progress" type="range" step="any" min="0" max="100" value="100">
                     <label for="horizontal-progress" id="horizontal-label">Long-side progress</label>
-                    <input id="horizontal-progress" type="range" min="0" max="100" value="100">
+                    <input id="horizontal-progress" type="range" step="any" min="0" max="100" value="100">
                 </fieldset>
 
                 <fieldset id="layers" disabled>
@@ -40,12 +52,10 @@
                     <label><input id="show-arrows" type="checkbox" checked> Direction arrows</label>
                 </fieldset>
 
-                <p id="status" role="status"></p>
                 <noscript><p>Enable JavaScript to use the interactive viewer.</p></noscript>
             </section>
 
             <section class="diagram-panel" aria-label="Selected pattern">
-                <div id="diagram"></div>
                 <section id="pattern-notes" hidden>
                     <h2>Original pattern notes</h2>
                     <p id="notes"></p>
