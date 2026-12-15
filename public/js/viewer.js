@@ -105,7 +105,7 @@ const victorGuide = {
     VT_72: '22 mains · 23 crosses. Start at B8. Tie at B9 after two crosses. Finish at C6.',
     VT_76: '22 mains · 22 crosses. Start at D8. Tie at D9 after two crosses. Finish at C5.',
     VT_80: '22 mains · 22 crosses. Start crosses at B8. Tie the starting tail at B5. Finish at A6.',
-    VT_88: '22 mains · 24 crosses. Start at D10. Tie after three crosses. Finish at C6. D13 and the shared holes need confirmation.',
+    VT_88: '22 mains · 24 crosses. Start at D10. Tie the starting tail at D13 after three crosses. Finish at C6. Shared holes still need confirmation.',
 };
 const victorVariants = ['70', '72', '76', '80', '88', '72_legacy', '76_V1', '76_V2', '80_legacy'];
 
@@ -213,7 +213,6 @@ function showGuide(svg, id) {
         const item = document.createElement('div');
         const prefix = { TR: 'A', BR: 'B', TL: 'C', BL: 'D' }[end + side];
         item.textContent = victorGuide[id] ? label + ' (' + prefix + number + ')' : label;
-        if (i === 2 && id === 'VT_88') item.textContent += ' ?';
         knots.append(item);
         const ring = document.createElementNS(svg.namespaceURI, 'circle');
         ring.setAttribute('cx', hole.getAttribute('cx'));
