@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Badminton Racket Stringing</title>
+    <link rel="stylesheet" href="./css/viewer.css">
+    <script src="./js/viewer.js" defer></script>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Badminton Racket Stringing</h1>
+            <p>Follow each string path through the racket frame.</p>
+            <a href="./SZ_76_V1.html">Browse the original pattern library</a>
+        </header>
+
+        <div class="viewer">
+            <section aria-label="Viewer controls">
+                <label for="pattern">Stringing pattern</label>
+                <select id="pattern">
+                    <option value="SZ_76_V1" data-short-long>SZ · 76 holes · V1</option>
+                    <option value="YY_72">Yonex · 72 holes</option>
+                    <option value="ZZ_80">ZZ · 80 holes</option>
+                </select>
+
+                <fieldset id="progress" disabled>
+                    <legend>Stringing progress</legend>
+                    <label for="vertical-progress" id="vertical-label">Short-side progress</label>
+                    <input id="vertical-progress" type="range" min="0" max="100" value="100">
+                    <label for="horizontal-progress" id="horizontal-label">Long-side progress</label>
+                    <input id="horizontal-progress" type="range" min="0" max="100" value="100">
+                </fieldset>
+
+                <fieldset id="layers" disabled>
+                    <legend>Visible layers</legend>
+                    <label><input id="show-vertical" type="checkbox" checked> <span id="vertical-layer-label">Short-side path</span></label>
+                    <label><input id="show-horizontal" type="checkbox" checked> <span id="horizontal-layer-label">Long-side path</span></label>
+                    <label><input id="show-labels" type="checkbox" checked> Hole labels</label>
+                    <label><input id="show-arrows" type="checkbox" checked> Direction arrows</label>
+                </fieldset>
+
+                <p id="status" role="status"></p>
+                <noscript><p>Enable JavaScript to use the interactive viewer.</p></noscript>
+            </section>
+
+            <section class="diagram-panel" aria-label="Selected pattern">
+                <div id="diagram"></div>
+                <section id="pattern-notes" hidden>
+                    <h2>Original pattern notes</h2>
+                    <p id="notes"></p>
+                </section>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
