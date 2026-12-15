@@ -143,6 +143,8 @@ input[type=range] { height: 28px; }
 [data-state="verified"]::before { background: #168357; }
 [data-state="conflict"]::before { background: #d33136; }
 #guide strong::before { box-shadow: 0 0 0 3px #ad1672; }
+#lining-warning { color: #982425; font-weight: 600; }
+.markers circle.disputed { stroke: #d33136; stroke-dasharray: 18 10; }
 .markers circle { stroke: #ad1672; stroke-width: 13; fill: none; pointer-events: all; }
 @media (max-width: 44rem) {
     #knots { grid-template-columns: 1fr 1fr; font-size: .82rem; }
