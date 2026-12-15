@@ -105,7 +105,7 @@ const victorGuide = {
     VT_72: '22 mains · 23 crosses. Start at B8. Tie at B9 after two crosses. Finish at C6.',
     VT_76: '22 mains · 22 crosses. Start at D8. Tie at D9 after two crosses. Finish at C5.',
     VT_80: '22 mains · 22 crosses. Start crosses at B8. Tie the starting tail at B5. Finish at A6.',
-    VT_88: '22 mains · 24 crosses. Start at D10. Tie the starting tail at D13 after three crosses. Finish at C6. Shared holes still need confirmation.',
+    VT_88: '22 mains · 24 crosses. Start at D10. Tie the starting tail at D13 after three crosses. Finish at C6.',
 };
 const victorVariants = ['70', '72', '76', '80', '88', '72_legacy', '76_V1', '76_V2', '80_legacy'];
 
@@ -139,7 +139,8 @@ function showReference(id) {
     }
 }
 
-const reviews = { VT_70: 'verified', VT_80: 'verified', VT_72: 'verified', VT_76: 'verified', YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
+const reviews = { VT_70: 'verified', VT_72: 'verified', VT_76: 'verified', VT_80: 'verified', VT_88: 'verified',
+    YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
     YY_76_V2: 'verified', YY_78: 'verified', YY_80: 'verified' };
 const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
 
