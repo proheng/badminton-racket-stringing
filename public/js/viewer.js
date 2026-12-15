@@ -58,7 +58,10 @@ async function loadPattern() {
     status.textContent = 'Loading pattern…';
 
     try {
-        const response = await fetch(`./${option.value}.html`, { signal: controller.signal });
+        const response = await fetch(`./${option.value}.html`, {
+            cache: 'no-cache',
+            signal: controller.signal,
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const html = await response.text();
         if (controller.signal.aborted) return;

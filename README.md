@@ -10,7 +10,7 @@ From the repository root, serve the `public/` directory over HTTP. For example,
 with Node.js and npm installed:
 
 ```sh
-npx --yes http-server public -a 127.0.0.1 -p 8000
+npx --yes http-server public -a 127.0.0.1 -p 8000 -c-1
 ```
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The viewer fetches the
