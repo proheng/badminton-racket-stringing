@@ -185,3 +185,14 @@ input[type=range] { height: 28px; }
 @media (min-width: 44.01rem) {
     .viewer #diagram { position: sticky; top: 1rem; }
 }
+
+#language {
+    float: right;
+    width: auto;
+    font-size: 1rem;
+    margin: 0 0 .5rem .75rem;
+}
+.viewer, .about h1 { clear: both; }
+@media (max-width: 42rem) {
+    #language { float: none; display: block; margin: 0 0 .65rem auto; }
+}
