@@ -126,33 +126,42 @@ function showReference(id, family) {
     warning.textContent = {
         LN_80: 'The drawing goes from bottom hole 10 to 14. The guide’s written notes say 9 to 14.',
     }[id] || '';
+    if (warning.textContent) warning.textContent = t(warning.textContent, '图中从拍底 10 号孔穿至 14 号孔，指南文字则写为 9 号孔至 14 号孔。');
     warning.hidden = !warning.textContent;
     const drawing = document.querySelector('#lining-diagram');
     drawing.hidden = !crosses;
     if (!drawing.hidden) {
         const count = id.split('_')[1];
-        drawing.textContent = 'View the ' + count + '-hole reference diagram (SVG)';
+        drawing.textContent = t('View the ' + count + '-hole reference diagram (SVG)', `查看 ${count} 孔参考图（SVG）`);
         drawing.href = bswDiagramBase + 'LN_' + count + '.svg';
     }
     if (crosses) {
         document.querySelector('#lining-layout').textContent =
-            'One piece · 22 mains · ' + crosses + ' crosses. ' + liningRoutes[id];
+            t('One piece · 22 mains · ' + crosses + ' crosses. ' + liningRoutes[id],
+                `一段式 · 22 条竖线 · ${crosses} 条横线。${liningRouteZh(id)}`);
     }
     document.querySelector('#victor-guide').hidden = !id.startsWith('VT_');
     if (id.startsWith('VT_')) {
         document.querySelector('#victor-layout').textContent = victorGuide[id]
-            ? 'Victor Europe · Two pieces · ' + victorGuide[id]
-            : 'Legacy one-piece pattern. The Victor Europe booklet shows a different two-piece route. Check your exact frame.';
+            ? t('Victor Europe · Two pieces · ' + victorGuide[id],
+                '胜利欧洲 · 两段式 · ' + victorGuide[id].split('.')[0].replace('mains','条竖线').replace('crosses','条横线') + '。' + victorCrossNotes[id])
+            : t('Legacy one-piece pattern. The Victor Europe booklet shows a different two-piece route. Check your exact frame.', '旧版一段式穿线法。胜利欧洲手册采用不同的两段式走线，请核对拍框。');
     }
     const entry = yonexPatterns[id];
     document.querySelector('#yonex-guide').hidden = !entry;
     if (!entry) return;
-    document.querySelector('#route').textContent = entry.route;
-    document.querySelector('#yonex-pdf').textContent = 'PDF · p. ' + entry.diagram;
+    document.querySelector('#route').textContent = t(entry.route, entry.route.replace('mains','条竖线').replace('crosses','条横线')
+        .replace('Last cross at ', '最后一条横线穿至 ')
+        .replace('. Check the generation. 3AX99 uses 76 V2.', '。请核对代数，3AX99 使用 76 孔 V2。')
+        .replace('. NF-800PL uses 76 V1.', '。NF-800PL 使用 76 孔 V1。'));
+    const [page, location] = entry.diagram.split(', ');
+    const corner = { 'middle left': '左中', 'middle right': '右中', 'top left': '左上',
+        'top right': '右上', 'bottom left': '左下', 'bottom right': '右下' };
+    document.querySelector('#yonex-pdf').textContent = t('PDF · p. ' + entry.diagram, `PDF 第 ${page} 页 · ${corner[location]}`);
     const uk = document.querySelector('#uk-reference');
     uk.hidden = !entry.ukPage;
-    uk.querySelector('a').textContent = 'Yonex UK 2026 · p. ' + entry.ukPage + ' (PDF)';
-    document.querySelector('#model-count').textContent = 'Models listed by Yonex (' + modelsFor(id).length + ')';
+    uk.querySelector('a').textContent = t('Yonex UK 2026 · p. ' + entry.ukPage + ' (PDF)', `尤尼克斯英国 2026 年版 · 第 ${entry.ukPage} 页（PDF）`);
+    document.querySelector('#model-count').textContent = t('Models listed by Yonex (', '尤尼克斯列出的型号 (') + modelsFor(id).length + ')';
     const list = document.querySelector('#models');
     list.replaceChildren();
     for (const group of entry.models) {
@@ -162,7 +171,7 @@ function showReference(id, family) {
     }
     if (entry.ukExtra) {
         const extra = document.createElement('li');
-        extra.textContent = 'Also in the UK 2026 guide — ' + entry.ukExtra;
+        extra.textContent = t('Also in the UK 2026 guide — ', '英国 2026 年版另列出 ') + entry.ukExtra;
         list.append(extra);
     }
 }
@@ -214,8 +223,8 @@ function updatePreparation() {
     const conversion = document.querySelector('#conversion');
     body.replaceChildren();
     document.querySelector('#piece-note').textContent = onePiece
-        ? 'Keep the string in one piece. Measure the first listed length from one end and leave the rest for the other end.'
-        : 'Use separate pieces for the mains and crosses.';
+        ? t('Keep the string in one piece. Measure the first listed length from one end and leave the rest for the other end.', '整根球线无需分剪。从一端量出表中第一段的长度，其余留给另一端。')
+        : t('Use separate pieces for the mains and crosses.', '竖线和横线分别备线。');
     const { verticalPaths, horizontalPath, grommetWidth, grommetHeight } = currentPattern;
     // Scale diagrams to a reference grommet span of 195 mm wide by 250 mm high.
     const scaleX = 195 / grommetWidth;
@@ -241,15 +250,15 @@ function updatePreparation() {
         const row = body.insertRow();
         const heading = document.createElement('th');
         heading.scope = 'row';
-        heading.textContent = names[i] ?? 'Total';
+        heading.textContent = stringLabel(names[i] ?? 'Total');
         row.append(heading);
-        row.insertCell().textContent = length.toFixed(2) + ' m';
-        row.insertCell().textContent = fits ? (prepared[i] / 100).toFixed(2) + ' m' : '—';
+        row.insertCell().textContent = length.toFixed(2) + t(' m', ' 米');
+        row.insertCell().textContent = fits ? (prepared[i] / 100).toFixed(2) + t(' m', ' 米') : '—';
         row.insertCell().textContent = fits && validRacket ? racketLengths[i] : '—';
     }
     conversion.textContent = fits
-        ? (validRacket ? '' : 'Enter a racket length of 300–800 mm to see the conversion.')
-        : 'The drawn route plus working allowance will not fit in 10 m at these dimensions.';
+        ? (validRacket ? '' : t('Enter a racket length of 300–800 mm to see the conversion.', '请输入 300–800 毫米之间的拍长以换算。'))
+        : t('The drawn route plus working allowance will not fit in 10 m at these dimensions.', '按当前尺寸计算，走线加预留长度已超过 10 米。');
 }
 racketInput.addEventListener('input', updatePreparation);
 
@@ -283,7 +292,8 @@ function showGuide(svg, option) {
             (hole.cy.baseVal.value < 1500) === top);
         row.sort((a, b) => (left ? -1 : 1) * (a.cx.baseVal.value - b.cx.baseVal.value));
         const hole = row[number - 1];
-        const label = roles[i] + ' · ' + (top ? 'Top ' : 'Bottom ') + (left ? 'left ' : 'right ') + number;
+        const label = stringLabel(roles[i]) + ' · ' + t((top ? 'Top ' : 'Bottom ') + (left ? 'left ' : 'right '),
+            (left ? '左' : '右') + (top ? '上 ' : '下 ')) + number;
         const item = document.createElement('div');
         const prefix = { TR: 'A', BR: 'B', TL: 'C', BL: 'D' }[end + side];
         item.textContent = victorGuide[id] ? label + ' (' + prefix + number + ')' : label;
@@ -340,24 +350,24 @@ async function loadPattern() {
         currentPattern = undefined;
         progress.disabled = layers.disabled = notesSection.hidden = true;
         diagram.replaceChildren();
-        status.textContent = "No matches. Change your search or hole count.";
+        status.textContent = t("No matches. Change your search or hole count.", '未找到匹配项，请更换关键词或孔数。');
         return;
     }
     const shortLong = option.hasAttribute('data-short-long');
     const leftRight = shortLong && bswFamilies[option.dataset.family];
     const leftLabel = leftRight ? 'Left string' : shortLong ? 'Short-side' : 'Mains';
     const rightLabel = leftRight ? 'Right string' : shortLong ? 'Long-side' : 'Crosses';
-    document.querySelector('#vertical-label').textContent = leftLabel + ' progress';
-    document.querySelector('#horizontal-label').textContent = rightLabel + ' progress';
-    document.querySelector('#vertical-layer-label').textContent = shortLong && !leftRight ? leftLabel + ' path' : leftLabel;
-    document.querySelector('#horizontal-layer-label').textContent = shortLong && !leftRight ? rightLabel + ' path' : rightLabel;
+    document.querySelector('#vertical-label').textContent = stringLabel(leftLabel) + t(' progress', '进度');
+    document.querySelector('#horizontal-label').textContent = stringLabel(rightLabel) + t(' progress', '进度');
+    document.querySelector('#vertical-layer-label').textContent = stringLabel(leftLabel) + (shortLong && !leftRight ? t(' path', '走线') : '');
+    document.querySelector('#horizontal-layer-label').textContent = stringLabel(rightLabel) + (shortLong && !leftRight ? t(' path', '走线') : '');
 
     currentPattern = undefined;
     progress.disabled = true;
     layers.disabled = true;
     diagram.replaceChildren();
     notesSection.hidden = true;
-    status.textContent = 'Loading pattern…';
+    status.textContent = t('Loading pattern…', '正在加载穿线图…');
 
     try {
         const response = await fetch(`./${option.value}.html`, {
@@ -373,7 +383,7 @@ async function loadPattern() {
         const svg = source.querySelector('.svg-content > svg');
         const frame = svg.querySelector('#racketframe');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', `${option.dataset.name} stringing diagram`);
+        svg.setAttribute('aria-label', option.dataset.name + t(' stringing diagram', ' 穿线图'));
         diagram.replaceChildren(svg);
 
         const verticalPaths = [measurePath(frame.querySelector('#vLeftLine'))];
@@ -393,16 +403,20 @@ async function loadPattern() {
         updateDiagram();
 
         const originalNotes = source.querySelector('#comment');
-        notes.textContent = originalNotes.textContent.trim();
+        const sourceNotes = originalNotes.textContent.trim();
+        notes.textContent = language.chinese ? t('', chineseNotes(option.value, sourceNotes)) : sourceNotes;
+        for (const spacing of svg.querySelectorAll('.hole-spacing')) {
+            spacing.textContent = t(spacing.textContent, '共用孔之间有 ' + parseInt(spacing.textContent, 10) + ' 个线孔');
+        }
         notesSection.hidden = false;
         progress.disabled = false;
         layers.disabled = false;
-        status.textContent = `${option.dataset.name} loaded.`;
+        status.textContent = t(`${option.dataset.name} loaded.`, `已加载 ${option.dataset.name}`);
     } catch (error) {
         if (controller.signal.aborted) return;
         currentPattern = undefined;
         diagram.replaceChildren();
-        status.textContent = 'Could not load this pattern. Reload the page or choose another pattern.';
+        status.textContent = t('Could not load this pattern. Reload the page or choose another pattern.', '无法加载穿线图，请刷新页面或选择其他穿线法。');
         console.error('Could not load stringing pattern:', error);
     }
 }
@@ -420,7 +434,11 @@ const codeIndex = new Map(Object.keys(yonexPatterns).flatMap(id =>
 
 // Match each model separately so terms from different rackets cannot combine.
 function normalize(value) {
-    return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+    return value.replace(/尤尼克斯|優乃克|优乃克|尤尼/g, ' yonex ')
+        .replace(/李[宁寧]/g, ' li ning ').replace(/[胜勝]利|威克多/g, ' victor ')
+        .replace(/基[础礎]版/g, ' basic ').replace(/[专專][业業]版/g, ' professional ')
+        .replace(/旧版一段式|舊版一段式/g, ' legacy one piece ').replace(/[两兩]段式/g, ' two pieces ')
+        .replace(/孔/g, ' holes ').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
         .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
@@ -494,7 +512,7 @@ function showMatch() {
     hint.textContent = option?.dataset.match || '';
 }
 
-function filterPatterns() {
+function filterPatterns(event) {
     const previous = pattern.value || 'SZ_76';
     const query = normalize(search.value);
     // A hole filter must never substitute a near match for a known model code.
@@ -508,7 +526,9 @@ function filterPatterns() {
             if (exactId && id !== exactId) continue;
             const suffix = version && version !== 'legacy' ? ' · ' + version : '';
             const method = code === 'VT' ? (victorGuide[id] ? ' · Two pieces' : ' · Legacy one piece') : '';
-            const title = name + ' · ' + count + ' holes' + suffix + method;
+            const title = t(name + ' · ' + count + ' holes' + suffix + method,
+                chineseBrands[code] + ' · ' + count + ' 孔' + suffix +
+                (code === 'VT' ? (victorGuide[id] ? ' · 两段式' : ' · 旧版一段式') : ''));
             const match = matchPattern(id, title, name, query);
             if (!Number.isFinite(match.score)) continue;
             const review = reviewFor(id, code);
@@ -524,8 +544,8 @@ function filterPatterns() {
             option.setAttribute('aria-label', label + ', ' + review.label);
             option.dataset.family = code;
             option.toggleAttribute('data-short-long', !['YY', 'ZZ'].includes(code) && !victorGuide[id]);
-            if (match.model) option.dataset.match = match.exact ? 'Model code matched · ' + match.model
-                : 'Possible match · ' + match.model + '. Check the full model code before stringing.';
+            if (match.model) option.dataset.match = match.exact ? t('Model code matched · ', '型号匹配 · ') + match.model
+                : t('Possible match · ', '可能匹配 · ') + match.model + t('. Check the full model code before stringing.', '。穿线前请核对完整型号。');
             results.push({ option, ...match });
         }
     }
@@ -535,11 +555,11 @@ function filterPatterns() {
     renderSuggestions(visible, query);
     pattern.options.length = 0;
     pattern.append(...visible.map(result => result.option));
-    if (visible.some(result => result.score === best && result.option.value === previous)) pattern.value = previous;
+    if (visible.some(result => (event?.type === 'viewerlanguage' || result.score === best) && result.option.value === previous)) pattern.value = previous;
     pattern.disabled = !pattern.length;
-    document.querySelector('#count').textContent = 'Stringing pattern (' + pattern.length + ')';
+    document.querySelector('#count').textContent = t('Stringing pattern (' + pattern.length + ')', `穿线法（${pattern.length}）`);
     showMatch();
-    if (!currentPattern || previous !== pattern.value) loadPattern();
+    if (event?.type === 'viewerlanguage' || !currentPattern || previous !== pattern.value) loadPattern();
 }
 
 const play = document.querySelector('#play');
@@ -621,16 +641,16 @@ function describe() {
     const [left, right] = steps[position];
     const [previousLeft, previousRight] = steps[Math.max(0, position - 1)];
     const label = right > previousRight ? '#horizontal-layer-label' : '#vertical-layer-label';
-    const description = left > previousLeft && right > previousRight ? 'Left and right strings'
+    const description = left > previousLeft && right > previousRight ? t('Left and right strings', '左右线')
         : document.querySelector(label).textContent;
-    step.textContent = 'Step ' + position + ' of ' + (steps.length - 1) + ' · ' +
-        (next.disabled ? 'Complete' : description);
+    step.textContent = t('Step ' + position + ' of ' + (steps.length - 1), `第 ${position} 步，共 ${steps.length - 1} 步`) + ' · ' +
+        (next.disabled ? t('Complete', '完成') : description);
 }
 
 function stopPlayback() {
     clearInterval(timer);
     timer = undefined;
-    play.textContent = 'Play';
+    play.textContent = t('Play', '播放');
 }
 
 function seek(index) {
@@ -651,7 +671,7 @@ for (const [button, delta] of [[back, -1], [next, 1], [document.querySelector('#
 play.onclick = () => {
     if (timer) return stopPlayback();
     if (next.disabled) seek(0);
-    play.textContent = 'Pause';
+    play.textContent = t('Pause', '暂停');
     timer = setInterval(() => seek(position + 1), 1100);
 };
 progress.oninput = () => {
@@ -659,7 +679,7 @@ progress.oninput = () => {
     position = steps.findLastIndex(([v, h]) =>
         v <= verticalProgress.valueAsNumber && h <= horizontalProgress.valueAsNumber);
     describe();
-    step.textContent = 'Manual · ' + Math.round(verticalProgress.value) + '% / ' +
+    step.textContent = t('Manual · ', '手动 · ') + Math.round(verticalProgress.value) + '% / ' +
         Math.round(horizontalProgress.value) + '%';
     updateDiagram();
 };
@@ -752,3 +772,5 @@ search.onkeydown = event => {
 };
 search.oninput = holes.onchange = filterPatterns;
 filterPatterns();
+
+window.addEventListener('viewerlanguage', filterPatterns);
