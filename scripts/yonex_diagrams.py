@@ -156,8 +156,7 @@ def render(identifier, title, angles, mains, crosses, main_knot, start_side, sta
 </main>
 </html>
 '''
-    for directory in (Path('public'), Path('.')):
-        (directory / f'{identifier}.html').write_text(markup, encoding='utf-8')
+    (Path('public') / f'{identifier}.html').write_text(markup, encoding='utf-8')
 
 
 if __name__ == '__main__':
