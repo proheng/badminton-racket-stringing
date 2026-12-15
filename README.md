@@ -18,7 +18,7 @@ diagram files, so opening `index.html` directly from disk won't work.
 
 ## Using the viewer
 
-Search the 39 diagrams by name or file code and filter by hole count.
+Search the 40 diagrams by name or file code and filter by hole count.
 Reset starts with empty paths. Next and Back move through the diagram.
 Play advances automatically and Pause holds the current view. The sliders
 also let you inspect each path independently.

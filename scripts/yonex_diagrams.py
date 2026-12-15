@@ -70,7 +70,7 @@ Split colours mark shared grommets. The drawing shows routing, not physical dime
     render(f'YY_{count}', f'Yonex · {count} holes', angles, mains, crosses, 'B8', -1, 'B6', 'A5', notes)
 
 
-def render(identifier, title, angles, mains, crosses, main_knot, start_side, start, finish, notes):
+def render(identifier, title, angles, mains, crosses, main_knot, start_side, start, finish, notes, *, one_piece=False):
     shared = set(mains).intersection(crosses)
     arrows = []
     labels = []
@@ -78,14 +78,15 @@ def render(identifier, title, angles, mains, crosses, main_knot, start_side, sta
     def path(name, color, route, offset):
         side, hole = route[0]
         angle = angles[hole]
-        if color == BLUE:
+        starts_on_main = color == BLUE or one_piece
+        if starts_on_main:
             data = 'M1200 272' + outside(side, 0, angle, offset)
             data += 'L' + xy(frame_point(side, angle))
         else:
             data = 'M' + xy(frame_point(side, angle, -32))
         for i, (other, target) in enumerate(route[1:], 1):
             end = angles[target]
-            if i % 2 == (1 if color == BLUE else 0):
+            if i % 2 == (1 if starts_on_main else 0):
                 start, finish = frame_point(side, angle), frame_point(other, end)
                 assert dist(start, finish) > 600
                 data += 'L' + xy(finish)
@@ -105,7 +106,9 @@ def render(identifier, title, angles, mains, crosses, main_knot, start_side, sta
 
     paths = []
     for side, name in [(-1, 'vLeftLine'), (1, 'vRightLine')]:
-        paths.append(path(name, BLUE, [(side, hole) for hole in mains + [main_knot]], 88))
+        if not one_piece or side != start_side:
+            paths.append(path('vLeftLine' if one_piece else name, BLUE,
+                              [(side, hole) for hole in mains + [main_knot]], 88))
         for hole, angle in angles.items():
             x, y = frame_point(side, angle, 163)
             fill = ('#336699' if side < 0 else '#bc5800') if hole[0] == 'A' else ('#007798' if side < 0 else '#ae186c')
@@ -115,11 +118,11 @@ def render(identifier, title, angles, mains, crosses, main_knot, start_side, sta
                           f'<text x="{round(x)}" y="{round(y)+11}">{hole[1:]}</text>')
 
     side = start_side
-    route = [(side, start)]
+    route = [(side, hole) for hole in mains] if one_piece else [(side, start)]
     for hole in crosses:
         route.extend([(side, hole), (-side, hole)])
         side *= -1
-    paths.append(path('hLine', RED, route + [(side, finish)], 105))
+    paths.append(path('hLine', RED, route + [(side, finish)], 88 if one_piece else 105))
     assert len(arrows) == len(mains) + len(crosses)
     markup = f'''<!doctype html>
 <html lang="en">
@@ -138,7 +141,7 @@ def render(identifier, title, angles, mains, crosses, main_knot, start_side, sta
 <ellipse cx="1200" cy="1500" rx="974" ry="1214"/>
 <path fill="#fff" d="M1070 2705C1150 2720 1165 2750 1165 2830V3090H1235V2830C1235 2750 1250 2720 1330 2705" />
 </g>
-<g id="racketframe" value="2">
+<g id="racketframe" value="{1 if one_piece else 2}">
 {chr(10).join(paths)}
 </g>
 <g id="LableLayer" font-family="Arial,sans-serif" font-size="33" text-anchor="middle" fill="white">
