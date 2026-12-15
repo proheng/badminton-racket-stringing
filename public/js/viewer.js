@@ -22,6 +22,8 @@ const knots = document.querySelector('#knots');
 // As viewed on screen. First letter is top/bottom, second is left/right.
 // Each pair follows the short/long or mains/crosses order in the notes.
 const tieOffs = {
+    YY_80: 'BL8 BR8 BL6 TR5',
+    ZZ_80: 'BL6 BR6 BL5 TL6',
     YY_72: 'BL8 BR8 BR6 TR5',
     ZZ_72: 'BL8 BR8 BL7 TL5',
     SZ_72: 'BL8 TR6', SZ_76_V1: 'BL8 TL6', SZ_76_V2: 'BL8 TL5', SZ_80: 'BR6 TL6',
@@ -34,11 +36,15 @@ const tieOffs = {
 for (const family of ['YY', 'ZZ']) {
     const start = family === 'YY' ? 'BL6' : 'BL7';
     tieOffs[family + '_76_V1'] = tieOffs[family + '_76_V2'] = 'BL8 BR8 ' + start + ' TR5';
-    tieOffs[family + '_80'] = 'BL6 BR6 BL5 TL6';
 }
 
 // Model codes follow the published diagrams. UK additions are listed separately.
 const yonexPatterns = {
+    YY_80: {
+        diagram: '155, middle right', ukPage: 145,
+        route: 'Astrox Nextage · 22 mains · 21 crosses · Last cross at A8',
+        models: ['AXNT'],
+    },
     YY_72: {
         diagram: '155, bottom right',
         route: '22 mains · 22 crosses · Last cross at A7',
@@ -103,7 +109,7 @@ function showReference(id) {
     }
 }
 
-const reviews = { YY_72: 'verified', YY_76_V1: 'verified', YY_76_V2: 'verified' };
+const reviews = { YY_80: 'verified', YY_72: 'verified', YY_76_V1: 'verified', YY_76_V2: 'verified' };
 const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
 
 function reviewFor(id) {
@@ -304,6 +310,7 @@ function normalize(value) {
 }
 
 function modelName(code) {
+    if (code === 'axnt') return 'astrox nextage';
     const series = { ax: 'astrox', nf: 'nanoflare', arc: 'arcsaber', mp: 'muscle power', iso: 'isometric' };
     const editions = { p: 'pro', t: 'tour', g: 'game', pl: 'play' };
     return code.replace(/^([23]?)(ax|nf|arc|mp|iso)/, (_, gen, key) => gen + ' ' + series[key] + ' ')
