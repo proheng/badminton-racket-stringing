@@ -297,31 +297,113 @@ const families = {
 };
 const variants = ['72', '76_V1', '76_V2', '80'];
 
+// Match each model separately so terms from different rackets cannot combine.
+function normalize(value) {
+    return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function modelName(code) {
+    const series = { ax: 'astrox', nf: 'nanoflare', arc: 'arcsaber', mp: 'muscle power', iso: 'isometric' };
+    const editions = { p: 'pro', t: 'tour', g: 'game', pl: 'play' };
+    return code.replace(/^([23]?)(ax|nf|arc|mp|iso)/, (_, gen, key) => gen + ' ' + series[key] + ' ')
+        .replace(/(\d[ds]?)(pl|p|t|g)$/, (_, number, suffix) => number + ' ' + editions[suffix]);
+}
+
+// Bounded edit distance with adjacent transpositions. Keep short codes and
+// numbers literal so 72, 76, V1 and V2 cannot be mistaken for one another.
+function wordScore(term, word) {
+    if (word === term) return 0;
+    if (word.includes(term)) return 1;
+    const limit = term.length >= 8 ? 2 : 1;
+    if (term.length < 4 || /^\d+$/.test(term) ||
+        Math.abs(term.length - word.length) > limit ||
+        term.replace(/\D/g, '') !== word.replace(/\D/g, '')) return Infinity;
+    let previous;
+    let row = Array.from({ length: word.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= term.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= word.length; j++) {
+            next[j] = Math.min(next[j - 1] + 1, row[j] + 1,
+                row[j - 1] + Number(term[i - 1] !== word[j - 1]));
+            if (i > 1 && j > 1 && term[i - 1] === word[j - 2] && term[i - 2] === word[j - 1]) {
+                next[j] = Math.min(next[j], previous[j - 2] + 1);
+            }
+        }
+        previous = row;
+        row = next;
+    }
+    return row[word.length] <= limit ? 1 + row[word.length] : Infinity;
+}
+
+function searchWords(...values) {
+    return [...new Set(values.flatMap(value => {
+        const words = normalize(value).split(' ');
+        return [...words, words.join('')];
+    }))];
+}
+
+function matchPattern(id, title, name, query) {
+    const words = searchWords(title, id, name, title.replace('holes', ''));
+    const terms = query.split(' ');
+    if (terms.some(term => /^v[0-9]+$/.test(term) && !id.toLowerCase().endsWith('_' + term))) return { score: Infinity };
+    const compact = terms.join('');
+    const score = fields => terms.reduce((sum, term) =>
+        sum + Math.min(...fields.map(word => wordScore(term, word))), 0);
+    let best = { score: query ? score(words) : 0 };
+    if (!query || best.score === 0) return best;
+    for (const model of modelsFor(id)) {
+        const code = normalize(model).replaceAll(' ', '');
+        if (compact === code) return { score: -1, model, exact: true };
+        const aliases = searchWords(code, modelName(code), code.replace(/^[23](?=[a-z])/, ''));
+        const candidate = Math.min(score([...words, ...aliases]), wordScore(compact, code));
+        if (candidate < best.score) best = { score: candidate, model };
+    }
+    return best;
+}
+
+function showMatch() {
+    const option = pattern.selectedOptions[0];
+    const hint = document.querySelector('#match-hint');
+    hint.hidden = !option?.dataset.match;
+    hint.textContent = option?.dataset.match || '';
+}
+
 function filterPatterns() {
     const previous = pattern.value || 'SZ_76_V1';
-    const terms = search.value.toLowerCase().trim().split(/\s+/);
-    pattern.replaceChildren();
+    const query = normalize(search.value);
+    // These models have their own layout in the Yonex guide. Never suggest
+    // NF-800PL for a search for the Pro, Tour or Game version.
+    const unsupported = /^(yonex)?(nf|nanoflare)800(p|pro|t|tour|g|game)$/.test(query.replaceAll(' ', ''));
+    const results = [];
     for (const [code, name] of Object.entries(families)) {
         for (const variant of variants) {
             const [count, version] = variant.split('_');
             if (holes.value && count !== holes.value) continue;
             const id = code + '_' + variant;
             const title = name + ' · ' + count + ' holes' + (version ? ' · ' + version : '');
-            const keywords = (title + ' ' + id).toLowerCase();
-            if (!terms.every(term => keywords.includes(term) ||
-                modelsFor(id).some(model => model.toLowerCase().replaceAll('-', '') === term.replaceAll('-', '')))) continue;
+            const match = matchPattern(id, title, name, query);
+            if (unsupported || !Number.isFinite(match.score)) continue;
             const review = reviewFor(id);
-            // Native mobile pickers render option text without custom HTML.
-            const option = new Option(review.dot + ' ' + title, id, false, id === previous);
+            const label = match.model ? title + ' · ' + match.model : title;
+            const option = new Option(review.dot + ' ' + label, id);
             option.dataset.name = title;
-            option.setAttribute('aria-label', title + ', ' + review.label);
+            option.setAttribute('aria-label', label + ', ' + review.label);
             option.dataset.family = code;
             option.toggleAttribute('data-short-long', !['YY', 'ZZ'].includes(code));
-            pattern.add(option);
+            if (match.model) option.dataset.match = match.exact ? 'Model code matched · ' + match.model
+                : 'Possible match · ' + match.model + '. Check the full model code before stringing.';
+            results.push({ option, score: match.score });
         }
     }
+    results.sort((a, b) => a.score - b.score);
+    const best = results[0]?.score;
+    const visible = results.filter(result => best < 0 ? result.score === best : best > 1 || result.score <= 1);
+    pattern.replaceChildren(...visible.map(result => result.option));
+    if (visible.some(result => result.score === best && result.option.value === previous)) pattern.value = previous;
     pattern.disabled = !pattern.length;
     document.querySelector('#count').textContent = 'Stringing pattern (' + pattern.length + ')';
+    showMatch();
     if (!currentPattern || previous !== pattern.value) loadPattern();
 }
 
@@ -417,6 +499,9 @@ layers.onchange = () => {
     stopPlayback();
     updateDiagram();
 };
-pattern.onchange = loadPattern;
+pattern.onchange = () => {
+    showMatch();
+    loadPattern();
+};
 search.oninput = holes.onchange = filterPatterns;
 filterPatterns();
