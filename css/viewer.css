@@ -75,6 +75,29 @@ fieldset label + label {
 #diagram svg { display: block; width: 100%; height: auto; max-height: 76vh; }
 .viewer #pattern-notes { grid-column: 1 / -1; padding: 1rem; overflow-wrap: anywhere; }
 .filters, .buttons { display: flex; gap: .4rem; }
+.filters { position: relative; }
+#suggestions {
+    position: absolute;
+    inset: calc(100% + .3rem) 0 auto;
+    z-index: 5;
+    max-height: min(18rem, 40dvh);
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #bbc9c1;
+    border-radius: .6rem;
+    box-shadow: 0 6px 18px #12392222;
+}
+#suggestions [role=option] {
+    padding: .65rem .75rem;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+#suggestions [role=option] + [role=option] { border-top: 1px solid #edf1ef; }
+#suggestions small { display: block; color: #426053; }
+#suggestions [aria-selected=true] { background: #def0e7; box-shadow: inset 3px 0 #165b43; }
+@media (hover: hover) {
+    #suggestions [role=option]:hover { background: #edf6f1; }
+}
 .filters input { width: 100%; min-width: 0; }
 .filters select { width: auto; margin: 0; }
 button, select, input[type=search] {
