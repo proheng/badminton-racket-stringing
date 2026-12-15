@@ -8,7 +8,7 @@ from yonex_diagrams import render
 layouts = {
     70: ([1,2,3,4,5,6,8,9,11,12], [1,2,3,4,5,6,7,8,9,11],
          7, [8,11], 8, [], 'A11', 1, 'A5', 'B6', 20,
-         'Conflict. The caption says C5 but the arrow points to A5. This illustration follows the arrow. Confirm the start and outer mains before use.'),
+         'Start crosses at A5 and work down to B6.'),
     72: ([1,2,3,4,5,6,7,8,9,11,10], [1,2,3,4,5,6,7,8,9,12,10],
          7, [], 8, [], 'B7', 1, 'B9', 'A6', 23,
          'Start crosses at B8. Tie the starting tail at B9 after two crosses. Finish at C6.'),
@@ -17,7 +17,7 @@ layouts = {
          'Start crosses at D8. Tie the starting tail at D9 after two crosses. Finish at C5.'),
     80: ([1,2,3,4,5,6,7,9,11,15,13], [1,2,3,4,5,6,7,8,9,14,12],
          8, [9,11], 8, [9,12], 'B6', 1, 'B5', 'A6', 22,
-         'Start crosses at B8. The lower cross knot appears to be B5 by position but is unnumbered. Confirm before use. Finish at A6.'),
+         'Start crosses at B8. Tie the starting tail at B5. Finish at A6.'),
     88: ([1,2,3,4,5,6,7,9,11,15,13], [1,2,3,4,5,6,7,8,9,13,11],
          8, [9,11,13], 10, [11], 'B8', -1, 'B13', 'A6', 24,
          'Start crosses at D10. Tie the starting tail after three crosses. D13 and the shared holes are inferred and need confirmation. Finish at C6.'),
