@@ -101,10 +101,10 @@ function modelsFor(id) {
 
 // Victor Europe, Stringing Patterns. Pages identify layouts, not racket models.
 const victorGuide = {
-    VT_70: '20 mains · 20 crosses. The caption says C5 but the drawing starts at A5. The diagram follows A5 down to B6. Confirm before use.',
+    VT_70: '20 mains · 20 crosses. Start crosses at A5 and work down to B6.',
     VT_72: '22 mains · 23 crosses. Start at B8. Tie at B9 after two crosses. Finish at C6.',
     VT_76: '22 mains · 22 crosses. Start at D8. Tie at D9 after two crosses. Finish at C5.',
-    VT_80: '22 mains · 22 crosses. Start at B8 and finish at A6. The lower cross knot is unnumbered. B5 is inferred.',
+    VT_80: '22 mains · 22 crosses. Start crosses at B8. Tie the starting tail at B5. Finish at A6.',
     VT_88: '22 mains · 24 crosses. Start at D10. Tie after three crosses. Finish at C6. D13 and the shared holes need confirmation.',
 };
 const victorVariants = ['70', '72', '76', '80', '88', '72_legacy', '76_V1', '76_V2', '80_legacy'];
@@ -139,7 +139,7 @@ function showReference(id) {
     }
 }
 
-const reviews = { VT_70: 'conflict', VT_72: 'verified', VT_76: 'verified', YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
+const reviews = { VT_70: 'verified', VT_80: 'verified', VT_72: 'verified', VT_76: 'verified', YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
     YY_76_V2: 'verified', YY_78: 'verified', YY_80: 'verified' };
 const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
 
@@ -213,7 +213,7 @@ function showGuide(svg, id) {
         const item = document.createElement('div');
         const prefix = { TR: 'A', BR: 'B', TL: 'C', BL: 'D' }[end + side];
         item.textContent = victorGuide[id] ? label + ' (' + prefix + number + ')' : label;
-        if (i === 2 && ['VT_70', 'VT_80', 'VT_88'].includes(id)) item.textContent += ' ?';
+        if (i === 2 && id === 'VT_88') item.textContent += ' ?';
         knots.append(item);
         const ring = document.createElementNS(svg.namespaceURI, 'circle');
         ring.setAttribute('cx', hole.getAttribute('cx'));
