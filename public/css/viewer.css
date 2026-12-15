@@ -124,3 +124,15 @@ input[type=range] { height: 28px; }
 @media (max-width: 44rem) {
     #knots { grid-template-columns: 1fr 1fr; font-size: .82rem; }
 }
+
+.about { max-width: 40rem; line-height: 1.7; }
+.about h1, .about > h2 { margin-top: 1.25rem; }
+.about section {
+    margin-top: 1.5rem;
+    padding: clamp(1rem, 4vw, 1.75rem);
+    background: white;
+    border-left: .25rem solid #165b43;
+    border-radius: .5rem;
+}
+.about p + p { margin-top: 1rem; }
+.about a { text-underline-offset: .18em; }
