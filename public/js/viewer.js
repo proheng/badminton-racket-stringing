@@ -20,27 +20,25 @@ const light = document.querySelector('#light');
 const knots = document.querySelector('#knots');
 
 // As viewed on screen. First letter is top/bottom, second is left/right.
-// Each pair follows the short/long or mains/crosses order in the notes.
+// Knots follow the order of the strings in the guide.
+const bswFamilies = { SZ: 'SZ', ZZ: 'ZZ', HBB: 'HB_HBB', HBP_V1: 'HB_HBPv1', HBP_V2: 'HB_HBPv2' };
+const bswDiagramBase = 'https://beststringer.com/wp-content/plugins/bsw-string-tool-title-heading-only-v1.3.12/assets/img/';
 const tieOffs = {
     YY_68: 'BL8 BR8 BL6 TR5',
     YY_78: 'BL8 BR8 BL6 TL5',
     YY_80: 'BL8 BR8 BL6 TR5',
-    ZZ_80: 'BL6 BR6 BL5 TL6',
     YY_72: 'BL8 BR8 BR6 TR5',
-    ZZ_72: 'BL8 BR8 BL7 TL5',
-    SZ_72: 'BL8 TR6', SZ_76_V1: 'BL8 TL6', SZ_76_V2: 'BL8 TL5', SZ_80: 'BR6 TL6',
+    YY_76_V1: 'BL8 BR8 BL6 TR5', YY_76_V2: 'BL8 BR8 BL6 TR5',
     VT_70: 'TL11 TR11 TR5 BR6', VT_72: 'BL7 BR7 BR9 TL6',
     VT_76: 'BL6 BR6 BL9 TL5', VT_80: 'BL6 BR6 BR5 TR6', VT_88: 'BL8 BR8 BL13 TL6',
     VT_72_legacy: 'BL8 TR6', VT_76_V1: 'BL8 TL6', VT_76_V2: 'BL8 TL5', VT_80_legacy: 'BL6 TR6',
-    LN_68: 'BR8 TR5', LN_72: 'BR8 TL6', LN_76_V1: 'BR8 TR6', LN_76_V2: 'BR8 TR5', LN_80: 'BR6 TL6',
-    HBB_72: 'BL8 TR6', HBB_76_V1: 'BL8 TL6', HBB_76_V2: 'BL8 TL5', HBB_80: 'BR6 TL6',
-    HBP_V1_72: 'BR8 TL6', HBP_V1_76_V1: 'BR8 TR6', HBP_V1_76_V2: 'BR8 TR5', HBP_V1_80: 'TR6 BL6',
-    HBP_V2_72: 'BR8 TL6', HBP_V2_76_V1: 'BR7 TL6', HBP_V2_76_V2: 'BR8 TR5', HBP_V2_80: 'BR6 TL6',
+    LN_68: 'BR8 TR5', LN_72: 'BR8 TL6', LN_76: 'BR8 TR5', LN_80: 'BR6 TL6',
+    SZ_68: 'TR5 BL6', SZ_72: 'BL8 TR6', SZ_76: 'BL8 TL6', SZ_80: 'BR6 TL6',
+    ZZ_68: 'BL8 BR8 BR6 TR5', ZZ_72: 'BL8 BR8 BL7 TL6', ZZ_76: 'BL8 BR8 BL7 TR5', ZZ_80: 'BL6 BR6 BL5 TL6',
+    HBB_68: 'TR5 BL6', HBB_72: 'BL8 TR6', HBB_76: 'BL8 TL6', HBB_80: 'BR6 TL6',
+    HBP_V1_68: 'BR6 TL5', HBP_V1_72: 'BR8 TL6', HBP_V1_76: 'BR8 TR5', HBP_V1_80: 'BL6 TR6',
+    HBP_V2_68: 'TR5 BR8', HBP_V2_72: 'TL6 BR8', HBP_V2_76: 'TL6 BR7', HBP_V2_80: 'TL6 BR6',
 };
-for (const family of ['YY', 'ZZ']) {
-    const start = family === 'YY' ? 'BL6' : 'BL7';
-    tieOffs[family + '_76_V1'] = tieOffs[family + '_76_V2'] = 'BL8 BR8 ' + start + ' TR5';
-}
 
 // Model codes follow the published diagrams. UK additions are listed separately.
 const yonexPatterns = {
@@ -113,27 +111,28 @@ const victorVariants = ['70', '72', '76', '80', '88', '72_legacy', '76_V1', '76_
 const liningRoutes = {
     LN_68: 'Bottom 9 → 12, top 12 → 10, bottom 10. Start crosses at bottom left 9.',
     LN_72: 'Bottom 9 → 12, top 11 → 10, bottom 10. Start crosses at bottom left 9.',
-    LN_76_V1: 'Bottom 9 → 12, top 15 → 13, bottom 10. Start crosses at bottom left 9.',
-    LN_76_V2: 'Alternate layout with outer mains at top 16 and 14. The independent guide covers V1 only.',
+    LN_76: 'Bottom 9 → 12, top 15 → 13, bottom 10. Start crosses at bottom left 9.',
     LN_80: 'Bottom 10 → 14, top 15 → 13, bottom 12. Start crosses at bottom left 8.',
 };
-const liningCrosses = { LN_68: 21, LN_72: 22, LN_76_V1: 21, LN_76_V2: 21, LN_80: 22 };
+const liningCrosses = { LN_68: 21, LN_72: 22, LN_76: 21, LN_80: 22 };
 
-function showReference(id) {
+function showReference(id, family) {
+    const bswLink = document.querySelector('#bsw-diagram');
+    bswLink.hidden = !bswFamilies[family];
+    if (!bswLink.hidden) bswLink.href = bswDiagramBase + bswFamilies[family] + '_' + id.split('_').at(-1) + '.svg';
     const crosses = liningCrosses[id];
     document.querySelector('#lining-guide').hidden = !crosses;
     const warning = document.querySelector('#lining-warning');
     warning.textContent = {
-        LN_76_V1: 'This animation follows the written guide to top right 6. The guide’s diagram shows 5. Confirm the tie-off for your model before stringing.',
-        LN_80: 'This animation follows the drawing from bottom 10 to 14. The text says 9 to 14 but also says to skip three holes. Check the frame before stringing.',
+        LN_80: 'The drawing goes from bottom hole 10 to 14. The guide’s written notes say 9 to 14.',
     }[id] || '';
     warning.hidden = !warning.textContent;
     const drawing = document.querySelector('#lining-diagram');
-    drawing.hidden = !crosses || id === 'LN_76_V2';
+    drawing.hidden = !crosses;
     if (!drawing.hidden) {
         const count = id.split('_')[1];
         drawing.textContent = 'View the ' + count + '-hole reference diagram (SVG)';
-        drawing.href = 'https://beststringer.com/wp-content/plugins/bsw-string-tool-title-heading-only-v1.3.12/assets/img/LN_' + count + '.svg';
+        drawing.href = bswDiagramBase + 'LN_' + count + '.svg';
     }
     if (crosses) {
         document.querySelector('#lining-layout').textContent =
@@ -169,14 +168,15 @@ function showReference(id) {
 }
 
 const reviews = {
-    LN_68: 'independent', LN_72: 'independent', LN_76_V1: 'conflict', LN_80: 'conflict',
+    LN_68: 'independent', LN_72: 'independent', LN_76: 'independent', LN_80: 'independent',
     VT_70: 'verified', VT_72: 'verified', VT_76: 'verified', VT_80: 'verified', VT_88: 'verified',
     YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
     YY_76_V2: 'verified', YY_78: 'verified', YY_80: 'verified' };
-const reviewDots = { independent: '🟡', verified: '🟢', pending: '🟡', conflict: '🔴' };
+// Text fallback for browsers that render the system select picker.
+const reviewDots = { independent: '🟢', verified: '🟢', pending: '🟡', conflict: '🔴' };
 
-function reviewFor(id) {
-    const state = reviews[id] ?? 'pending';
+function reviewFor(id, family) {
+    const state = reviews[id] ?? (bswFamilies[family] ? 'independent' : 'pending');
     const label = guide.querySelector('.key [data-state="' + state + '"]').textContent;
     return { state, label, dot: reviewDots[state] };
 }
@@ -218,9 +218,11 @@ function updatePreparation() {
 }
 racketInput.addEventListener('input', updatePreparation);
 
-function showGuide(svg, id) {
-    const review = reviewFor(id);
-    showReference(id);
+function showGuide(svg, option) {
+    const id = option.value;
+    const family = option.dataset.family;
+    const review = reviewFor(id, family);
+    showReference(id, family);
     light.dataset.state = review.state;
     light.textContent = review.label;
     const markers = document.createElementNS(svg.namespaceURI, 'g');
@@ -230,7 +232,8 @@ function showGuide(svg, id) {
     knots.replaceChildren();
     const codes = tieOffs[id].split(' ');
     const holes = [...currentPattern.labels.querySelectorAll('circle[r="25"]')];
-    const roles = codes.length === 4 ? ['Mains', 'Mains', 'Cross', 'Cross'] : ['Short', 'Long'];
+    const roles = codes.length === 4 ? ['Mains', 'Mains', 'Cross', 'Cross']
+        : bswFamilies[family] ? ['Left string', 'Right string'] : ['Short', 'Long'];
     codes.forEach((code, i) => {
         const [end, side] = code;
         const number = Number(code.slice(2));
@@ -247,10 +250,6 @@ function showGuide(svg, id) {
         item.textContent = victorGuide[id] ? label + ' (' + prefix + number + ')' : label;
         knots.append(item);
         const ring = document.createElementNS(svg.namespaceURI, 'circle');
-        if (id === 'LN_76_V1' && i === 1) {
-            item.textContent += ' (written guide, drawing shows 5)';
-            ring.classList.add('disputed');
-        }
         ring.setAttribute('cx', hole.getAttribute('cx'));
         ring.setAttribute('cy', hole.getAttribute('cy'));
         ring.setAttribute('r', '35');
@@ -264,15 +263,15 @@ function showGuide(svg, id) {
 }
 
 
-function measurePath(path) {
+function measurePath(path, reversed = false) {
     const length = path.getTotalLength();
     path.style.strokeDasharray = `${length} ${length}`;
-    return { path, length };
+    return { path, length, reversed };
 }
 
-function drawPath({ path, length }, progress, visible, direction) {
+function drawPath({ path, length, reversed }, progress, visible) {
     // Hide the full stroke at 0%, then reveal it from the pattern's starting end.
-    path.style.strokeDashoffset = direction * length * (1 - progress / 100);
+    path.style.strokeDashoffset = (reversed ? -1 : 1) * length * (1 - progress / 100);
     path.style.display = visible ? '' : 'none';
 }
 
@@ -280,10 +279,10 @@ function updateDiagram() {
     if (!currentPattern) return;
 
     for (const path of currentPattern.verticalPaths) {
-        drawPath(path, verticalProgress.valueAsNumber, showVertical.checked, 1);
+        drawPath(path, verticalProgress.valueAsNumber, showVertical.checked);
     }
     drawPath(currentPattern.horizontalPath, horizontalProgress.valueAsNumber,
-        showHorizontal.checked, currentPattern.horizontalDirection);
+        showHorizontal.checked);
     currentPattern.markers.style.display = showKnots.checked ? "" : "none";
     currentPattern.labels.style.display = showLabels.checked ? '' : 'none';
     currentPattern.arrows.style.display = showArrows.checked ? '' : 'none';
@@ -306,10 +305,13 @@ async function loadPattern() {
         return;
     }
     const shortLong = option.hasAttribute('data-short-long');
-    document.querySelector('#vertical-label').textContent = shortLong ? 'Short-side progress' : 'Mains progress';
-    document.querySelector('#horizontal-label').textContent = shortLong ? 'Long-side progress' : 'Crosses progress';
-    document.querySelector('#vertical-layer-label').textContent = shortLong ? 'Short-side path' : 'Mains';
-    document.querySelector('#horizontal-layer-label').textContent = shortLong ? 'Long-side path' : 'Crosses';
+    const leftRight = shortLong && bswFamilies[option.dataset.family];
+    const leftLabel = leftRight ? 'Left string' : shortLong ? 'Short-side' : 'Mains';
+    const rightLabel = leftRight ? 'Right string' : shortLong ? 'Long-side' : 'Crosses';
+    document.querySelector('#vertical-label').textContent = leftLabel + ' progress';
+    document.querySelector('#horizontal-label').textContent = rightLabel + ' progress';
+    document.querySelector('#vertical-layer-label').textContent = shortLong && !leftRight ? leftLabel + ' path' : leftLabel;
+    document.querySelector('#horizontal-layer-label').textContent = shortLong && !leftRight ? rightLabel + ' path' : rightLabel;
 
     currentPattern = undefined;
     progress.disabled = true;
@@ -337,16 +339,17 @@ async function loadPattern() {
 
         const verticalPaths = [measurePath(frame.querySelector('#vLeftLine'))];
         if (frame.getAttribute('value') === '2') {
-            verticalPaths.push(measurePath(frame.querySelector('#vRightLine')));
+            const right = frame.querySelector('#vRightLine');
+            verticalPaths.push(measurePath(right, right.hasAttribute('data-reversed')));
         }
         currentPattern = {
             verticalPaths,
-            horizontalPath: measurePath(frame.querySelector('#hLine')),
-            horizontalDirection: frame.hasAttribute('direction') ? -1 : 1,
+            horizontalPath: measurePath(frame.querySelector('#hLine'), frame.hasAttribute('direction')),
+            pauses: frame.dataset.pauses,
             labels: svg.querySelector('#LableLayer'),
             arrows: svg.querySelector('#ArrowLayer'),
         };
-        showGuide(svg, option.value);
+        showGuide(svg, option);
         buildSteps();
         updateDiagram();
 
@@ -369,10 +372,9 @@ const search = document.querySelector('#search');
 const holes = document.querySelector('#holes');
 const families = {
     SZ: 'SZ', YY: 'Yonex', ZZ: 'ZZ', LN: 'Li-Ning', VT: 'Victor',
-    HBB: 'Haribito Basic', HBP_V1: 'Haribito Pro 21', HBP_V2: 'Haribito Pro 22',
+    HBB: 'Haribito Basic', HBP_V1: 'Haribito Professional V1', HBP_V2: 'Haribito Professional V2',
 };
-const variants = ['72', '76_V1', '76_V2', '80'];
-const liningVariants = ['68', ...variants];
+const standardVariants = ['68', '72', '76', '80'];
 const yonexVariants = ['68', '72', '76_V1', '76_V2', '78', '80'];
 const codeIndex = new Map(Object.keys(yonexPatterns).flatMap(id =>
     modelsFor(id).map(model => [normalize(model).replaceAll(' ', ''), id])));
@@ -427,7 +429,7 @@ function searchWords(...values) {
 function matchPattern(id, title, name, query) {
     const words = searchWords(title, id, name, title.replace('holes', ''));
     const terms = query.split(' ');
-    if (terms.some(term => /^v[0-9]+$/.test(term) && !id.toLowerCase().endsWith('_' + term))) return { score: Infinity };
+    if (terms.some(term => /^v[0-9]+$/.test(term) && !id.toLowerCase().split('_').includes(term))) return { score: Infinity };
     const compact = terms.join('');
     const score = fields => terms.reduce((sum, term) =>
         sum + Math.min(...fields.map(word => wordScore(term, word))), 0);
@@ -454,13 +456,13 @@ function showMatch() {
 }
 
 function filterPatterns() {
-    const previous = pattern.value || 'SZ_76_V1';
+    const previous = pattern.value || 'SZ_76';
     const query = normalize(search.value);
     // A hole filter must never substitute a near match for a known model code.
     const exactId = codeIndex.get(query.replaceAll(' ', '').replace(/^yonex/, ''));
     const results = [];
     for (const [code, name] of Object.entries(families)) {
-        for (const variant of (code === 'YY' ? yonexVariants : code === 'VT' ? victorVariants : code === 'LN' ? liningVariants : variants)) {
+        for (const variant of (code === 'YY' ? yonexVariants : code === 'VT' ? victorVariants : standardVariants)) {
             const [count, version] = variant.split('_');
             if (holes.value && count !== holes.value) continue;
             const id = code + '_' + variant;
@@ -470,9 +472,15 @@ function filterPatterns() {
             const title = name + ' · ' + count + ' holes' + suffix + method;
             const match = matchPattern(id, title, name, query);
             if (!Number.isFinite(match.score)) continue;
-            const review = reviewFor(id);
+            const review = reviewFor(id, code);
             const label = match.model ? title + ' · ' + match.model : title;
-            const option = new Option(review.dot + ' ' + label, id);
+            const option = new Option('', id);
+            const dot = document.createElement('span');
+            dot.className = 'review-dot';
+            dot.dataset.state = review.state;
+            dot.setAttribute('aria-hidden', 'true');
+            dot.textContent = review.dot;
+            option.append(dot, ' ' + label);
             option.dataset.name = title;
             option.setAttribute('aria-label', label + ', ' + review.label);
             option.dataset.family = code;
@@ -486,7 +494,8 @@ function filterPatterns() {
     const best = results[0]?.score;
     const visible = results.filter(result => best < 0 ? result.score === best : best > 1 || result.score <= 1);
     renderSuggestions(visible, query);
-    pattern.replaceChildren(...visible.map(result => result.option));
+    pattern.options.length = 0;
+    pattern.append(...visible.map(result => result.option));
     if (visible.some(result => result.score === best && result.option.value === previous)) pattern.value = previous;
     pattern.disabled = !pattern.length;
     document.querySelector('#count').textContent = 'Stringing pattern (' + pattern.length + ')';
@@ -504,7 +513,7 @@ let position = 0;
 
 // The original SVGs use absolute coordinates. Long straight segments cross
 // the string bed. Measure their ends along the actual curved path.
-function spans({path, length}, reverse) {
+function spans({path, length, reversed}) {
     const data = path.getAttribute('d');
     const probe = path.cloneNode(false);
     const ends = [];
@@ -515,25 +524,54 @@ function spans({path, length}, reverse) {
         const nx = command === 'V' ? x : values.at(command === 'H' ? -1 : -2);
         const ny = command === 'H' ? y : values.at(-1);
         if ('LHV'.includes(command) && Math.hypot(nx - x, ny - y) > 600) {
-            const end = match.index + (reverse ? 0 : segment.length);
+            const end = match.index + (reversed ? 0 : segment.length);
             probe.setAttribute('d', data.slice(0, end));
             const fraction = probe.getTotalLength() / length;
-            ends.push(100 * (reverse ? 1 - fraction : fraction));
+            ends.push(100 * (reversed ? 1 - fraction : fraction));
         }
         x = nx;
         y = ny;
     }
-    if (reverse) ends.reverse();
+    if (reversed) ends.reverse();
     if (!ends.length || ends.at(-1) < 99.99) ends.push(100);
     else ends[ends.length - 1] = 100;
     return ends;
 }
 
 function buildSteps() {
-    const {verticalPaths, horizontalPath, horizontalDirection} = currentPattern;
+    const {verticalPaths, horizontalPath, pauses} = currentPattern;
     steps = [[0, 0]];
-    for (const end of spans(verticalPaths[0], false)) steps.push([end, 0]);
-    for (const end of spans(horizontalPath, horizontalDirection < 0)) steps.push([100, end]);
+    if (pauses) {
+        // Both ends start together. Then follow the reference's pauses and finish the other end first.
+        const paths = [verticalPaths[0], horizontalPath];
+        const lengths = paths.map(path => path.length);
+        const checkpoints = paths.map((path, i) => spans(path).map(percent => percent * lengths[i] / 100));
+        const stops = pauses.split(' ').map(stop => [Number(stop[0]), Number(stop.slice(1))]);
+        const [, firstStop] = stops[0];
+        const percentAt = (distance, side) => Math.min(100, 100 * distance / lengths[side]);
+        const appendStep = percentages => {
+            if (percentages.some((percent, side) => percent - steps.at(-1)[side] > 1e-7)) steps.push(percentages);
+        };
+        const initial = new Set([...checkpoints.flat().filter(distance => distance < firstStop), firstStop]);
+        for (const distance of [...initial].sort((a, b) => a - b)) {
+            appendStep(lengths.map((_, side) => percentAt(distance, side)));
+        }
+        const advance = (side, distance) => {
+            const start = steps.at(-1);
+            for (const end of [...checkpoints[side].filter(end => end < distance), distance]) {
+                const percent = percentAt(end, side);
+                appendStep(start.map((value, i) => i === side ? percent : value));
+            }
+        };
+        for (const [side, distance] of stops.slice(1)) advance(side, distance);
+        const [lastSide] = stops.at(-1);
+        advance(1 - lastSide, lengths[1 - lastSide]);
+        advance(lastSide, lengths[lastSide]);
+        steps[steps.length - 1] = [100, 100];
+    } else {
+        for (const end of spans(verticalPaths[0])) steps.push([end, 0]);
+        for (const end of spans(horizontalPath)) steps.push([100, end]);
+    }
     position = steps.length - 1;
     describe();
 }
@@ -541,9 +579,13 @@ function buildSteps() {
 function describe() {
     back.disabled = position === 0;
     next.disabled = position === steps.length - 1;
-    const label = steps[position][1] ? '#horizontal-layer-label' : '#vertical-layer-label';
+    const [left, right] = steps[position];
+    const [previousLeft, previousRight] = steps[Math.max(0, position - 1)];
+    const label = right > previousRight ? '#horizontal-layer-label' : '#vertical-layer-label';
+    const description = left > previousLeft && right > previousRight ? 'Left and right strings'
+        : document.querySelector(label).textContent;
     step.textContent = 'Step ' + position + ' of ' + (steps.length - 1) + ' · ' +
-        (next.disabled ? 'Complete' : document.querySelector(label).textContent);
+        (next.disabled ? 'Complete' : description);
 }
 
 function stopPlayback() {
@@ -617,12 +659,13 @@ function renderSuggestions(results, query) {
     for (const { option, model } of choices.slice(0, 8)) {
         const row = document.createElement('div');
         const title = option.dataset.name;
-        const review = reviewFor(option.value);
+        const review = reviewFor(option.value, option.dataset.family);
         row.id = 'suggestion-' + suggestions.childElementCount;
         row.setAttribute('role', 'option');
         row.setAttribute('aria-selected', 'false');
         row.setAttribute('aria-label', [model, title, review.label].filter(Boolean).join(', '));
-        row.textContent = review.dot + ' ' + (model || title);
+        row.dataset.state = review.state;
+        row.textContent = model || title;
         if (model) {
             const detail = document.createElement('small');
             detail.textContent = title;
