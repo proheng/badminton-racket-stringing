@@ -73,7 +73,7 @@ fieldset label + label {
     box-shadow: 0 4px 24px #1239220a;
 }
 #diagram svg { display: block; width: 100%; height: auto; max-height: 76vh; }
-.viewer #pattern-notes { grid-column: 1 / -1; padding: 1rem; overflow-wrap: anywhere; }
+#pattern-notes { padding: 1rem; overflow-wrap: anywhere; }
 .filters, .buttons { display: flex; gap: .4rem; }
 .filters { position: relative; }
 #suggestions {
