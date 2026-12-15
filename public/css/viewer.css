@@ -1,0 +1,82 @@
+body {
+    margin: 0;
+    background: #f4f6f5;
+    color: #182921;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+    max-width: 64rem;
+    margin: auto;
+    padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+h1, h2, p {
+    margin: 0 0 0.5rem;
+}
+
+a {
+    color: #165b43;
+}
+
+.viewer {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+label, select, input[type="range"] {
+    display: block;
+}
+
+select, input[type="range"] {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0.25rem 0;
+    font: inherit;
+}
+
+select {
+    padding: 0.5rem;
+}
+
+input {
+    accent-color: #165b43;
+}
+
+fieldset {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 1px solid #bbc9c1;
+    border-radius: 0.5rem;
+}
+
+fieldset label + label {
+    margin-top: 0.35rem;
+}
+
+.diagram-panel {
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+
+.diagram-panel svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 30rem;
+    margin: auto;
+}
+
+#notes {
+    white-space: pre-line;
+}
+
+@media (max-width: 42rem) {
+    .viewer {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

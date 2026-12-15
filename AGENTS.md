@@ -1,7 +1,6 @@
 # AGENTS.md
 
-- `.gitlab-ci.yml` publishes `public/` as-is from `master`; it does not build the site or copy files from the root. Make site changes in `public/` and apply the same edits to any matching root HTML, CSS, JS, or assets.
-- `index.html` duplicates the `SZ_76_V1.html` diagram. Update both for changes to that pattern. The `#globalnav` menu is embedded in each page (including `readme.html`, the About page), so update each affected page when changing links.
-- Each pattern page contains its own inline SVG. The shared, obfuscated `js/base.js` binds directly to the diagram and control IDs (including the spelling `LableLayer`) and reads `value` and `direction` from `#racketframe`. Preserve those hooks when editing the markup.
-- There is no configured test suite. Open `public/index.html` or the changed pattern page in a browser and exercise the sliders and layer toggles. For shared diagram changes, also check a `value="2"` page with two vertical paths, such as `YY_72.html`.
-- `public/qrcode/` is a standalone bundle with only built assets in this repo. Preview it over HTTP with `public/` as the web root (e.g. `python -m http.server 8000 --directory public`, then open `/qrcode/`).
+- The viewer lives at `public/index.html`; the root `index.html` redirects there. Serve `public/` over HTTP using the README command because the viewer fetches the original pattern pages. The GitLab job publishes `public/` as-is from `master`.
+- `public/js/viewer.js` extracts only the inline SVG and notes from the selected original page. Preserve IDs such as `LableLayer` and metadata on `#racketframe`: `value="2"` indicates two vertical paths, and the presence of `direction` reverses the horizontal path. The original pages still use `js/base.js` when opened directly.
+- The legacy `#globalnav` is embedded in each original page, including the About page. Matching legacy HTML and assets still exist at the root and under `public/`.
+- No test suite is configured. Smoke-test the viewer's sliders and layer toggles with `SZ_76_V1`, `YY_72` (two vertical paths), and `ZZ_80` (reversed horizontal path).
