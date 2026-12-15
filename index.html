@@ -17,57 +17,28 @@
             <a href="./about.html">About</a>
         </header>
 
+        <div class="picker">
+            <div class="filters">
+                <input type="search" id="search" aria-label="Pattern or model" placeholder="Pattern or model"
+                       role="combobox" autocomplete="off" aria-autocomplete="list"
+                       aria-expanded="false" aria-controls="suggestions">
+                <div id="suggestions" role="listbox" aria-label="Matching patterns and models" hidden></div>
+                <select id="holes" aria-label="Hole count">
+                    <option value="">All holes</option>
+                    <option>68</option><option>70</option><option>72</option><option>76</option><option>78</option><option>80</option><option>88</option>
+                </select>
+            </div>
+            <label for="pattern" id="count">Stringing pattern</label>
+            <select id="pattern">
+                <button><selectedcontent></selectedcontent></button>
+            </select>
+            <div><p id="match-hint" role="status" hidden></p><p id="status" role="status"></p></div>
+        </div>
+
         <div class="viewer">
             <section aria-label="Viewer controls">
-                <div class="filters">
-                    <input type="search" id="search" aria-label="Pattern or model" placeholder="Pattern or model"
-                           role="combobox" autocomplete="off" aria-autocomplete="list"
-                           aria-expanded="false" aria-controls="suggestions">
-                    <div id="suggestions" role="listbox" aria-label="Matching patterns and models" hidden></div>
-                    <select id="holes" aria-label="Hole count">
-                        <option value="">All holes</option>
-                        <option>68</option><option>70</option><option>72</option><option>76</option><option>78</option><option>80</option><option>88</option>
-                    </select>
-                </div>
-                <label for="pattern" id="count">Stringing pattern</label>
-                <select id="pattern">
-                    <button><selectedcontent></selectedcontent></button>
-                </select>
-                <div><p id="match-hint" role="status" hidden></p><p id="status" role="status"></p></div>
                 <aside id="guide" hidden>
-                    <details>
-                        <summary><span id="light"></span></summary>
-                        <div class="key">
-                            <span data-state="verified">Matches manufacturer guide</span>
-                            <span data-state="independent">Matches independent diagram</span>
-                            <span data-state="pending">Pending verification</span>
-                            <span data-state="conflict">Discrepancy identified</span>
-                        </div>
-                        <p>Check your exact model before stringing. Green covers the illustrated route and knots. Check model compatibility separately. String lengths are estimates.</p>
-                    </details>
-                    <section id="yonex-guide" hidden>
-                        <p id="route"></p>
-                        <details id="model-details">
-                            <summary id="model-count"></summary>
-                            <ul id="models"></ul>
-                        </details>
-                        <a target="_blank" rel="noopener noreferrer" href="https://us.yonex.com/pages/stringing-instructions">Yonex stringing instructions</a>
-                        <p><a id="yonex-pdf" target="_blank" rel="noopener noreferrer" href="https://cdn.shopify.com/s/files/1/0710/8457/2893/files/stringing_instructions_badminto.pdf?v=1762816299"></a></p>
-                        <p id="uk-reference"><a target="_blank" rel="noopener noreferrer" href="https://cdn.shopify.com/s/files/1/1037/9241/0965/files/YYUK_Badminton_2026_Digital_Version_AW_LR.pdf?v=1785270143#page=74"></a></p>
-                    </section>
-                    <section id="lining-guide" hidden>
-                        <p id="lining-layout"></p>
-                        <p><a target="_blank" rel="noopener noreferrer" href="https://beststringer.com/li-ning-stringing-method-guide-for-badminton-players/">Best Stringer Worldwide · Li-Ning guide</a> (independent)</p>
-                        <p><a id="lining-diagram" target="_blank" rel="noopener noreferrer" hidden></a></p>
-                        <p>Li-Ning specifies mains first, then crosses. These guides do not confirm the numbered route or tie-offs for a specific model.</p>
-                    </section>
-                    <section id="victor-guide" hidden>
-                        <p id="victor-layout"></p>
-                        <p>Head up · A top right · B bottom right · C top left · D bottom left. The booklet does not identify models.</p>
-                        <a target="_blank" rel="noopener noreferrer" href="https://www.victor-europe.com/page/downloads">Victor Europe downloads</a>
-                        <p><a target="_blank" rel="noopener noreferrer" href="https://www.yumpu.com/en/embed/view/unb1wELlkyg8Z6Mt">Victor stringing patterns booklet</a></p>
-                    </section>
-                    <a id="bsw-diagram" target="_blank" rel="noopener noreferrer" hidden>Best Stringer Worldwide · reference diagram (SVG)</a>
+                    <div id="light"></div>
                     <strong>Tie-off holes</strong>
                     <div id="knots"></div>
                     <section id="prep" aria-labelledby="prep-title">
@@ -78,47 +49,85 @@
                         </table>
                         <label>Racket length (mm) <input id="racket-mm" type="number" inputmode="numeric" min="300" max="800" value="675" required></label>
                         <p id="conversion" aria-live="polite"></p>
-                        <details>
-                            <summary>How to measure</summary>
-                            <p>Measure racket length from the handle butt to the top of the frame. Each portion is rounded to the nearest half racket length, and the total adds those rounded portions. Use the Prepare column for cut lengths in metres.</p>
-                            <p>The drawn route uses a reference grommet span of 195 × 250 mm. Prepare includes at least 25 cm per free end for tensioning and tying off, rounds up to 5 cm, and uses 9.50–10.00 m in total. Check that the spare string reaches your tensioner before cutting.</p>
-                            <p id="piece-note"></p>
-                        </details>
                     </section>
                 </aside>
                 <div id="diagram"></div>
-                <fieldset id="progress" disabled>
-                    <legend>Path walkthrough</legend>
-                    <div class="buttons">
-                        <button id="back">Back</button>
-                        <button id="play">Play</button>
-                        <button id="next">Next</button>
-                        <button id="reset">Reset</button>
-                    </div>
-                    <output id="step"></output>
-                    <label for="vertical-progress" id="vertical-label">Short-side progress</label>
-                    <input id="vertical-progress" type="range" step="any" min="0" max="100" value="100">
-                    <label for="horizontal-progress" id="horizontal-label">Long-side progress</label>
-                    <input id="horizontal-progress" type="range" step="any" min="0" max="100" value="100">
-                </fieldset>
-
-                <fieldset id="layers" disabled>
-                    <legend>Visible layers</legend>
-                    <label><input id="show-vertical" type="checkbox" checked> <span id="vertical-layer-label">Short-side path</span></label>
-                    <label><input id="show-horizontal" type="checkbox" checked> <span id="horizontal-layer-label">Long-side path</span></label>
-                    <label><input id="show-knots" type="checkbox" checked> Tie-off markers</label>
-                    <label><input id="show-labels" type="checkbox" checked> Hole labels</label>
-                    <label><input id="show-arrows" type="checkbox" checked> Direction arrows</label>
-                </fieldset>
-
-                <noscript><p>Enable JavaScript to use the interactive viewer.</p></noscript>
             </section>
+        </div>
+
+        <div class="playback">
+            <fieldset id="progress" disabled>
+                <legend>Path walkthrough</legend>
+                <div class="buttons">
+                    <button id="back">Back</button>
+                    <button id="play">Play</button>
+                    <button id="next">Next</button>
+                    <button id="reset">Reset</button>
+                </div>
+                <output id="step"></output>
+                <label for="vertical-progress" id="vertical-label">Short-side progress</label>
+                <input id="vertical-progress" type="range" step="any" min="0" max="100" value="100">
+                <label for="horizontal-progress" id="horizontal-label">Long-side progress</label>
+                <input id="horizontal-progress" type="range" step="any" min="0" max="100" value="100">
+            </fieldset>
+
+            <fieldset id="layers" disabled>
+                <legend>Visible layers</legend>
+                <label><input id="show-vertical" type="checkbox" checked> <span id="vertical-layer-label">Short-side path</span></label>
+                <label><input id="show-horizontal" type="checkbox" checked> <span id="horizontal-layer-label">Long-side path</span></label>
+                <label><input id="show-knots" type="checkbox" checked> Tie-off markers</label>
+                <label><input id="show-labels" type="checkbox" checked> Hole labels</label>
+                <label><input id="show-arrows" type="checkbox" checked> Direction arrows</label>
+            </fieldset>
+
+            <noscript><p>Enable JavaScript to use the interactive viewer.</p></noscript>
         </div>
 
         <section class="diagram-panel" aria-label="Selected pattern">
             <section id="pattern-notes" hidden>
                 <h2>Pattern notes</h2>
-                <p id="notes"></p>
+                <p id="piece-note"></p>
+                <p id="route"></p>
+                <p id="lining-layout"></p>
+                <p id="victor-layout"></p>
+                <ol id="notes"></ol>
+                <p>Split colours mark shared holes. Rings mark tie-off holes.</p>
+                <h3>References and model fit</h3>
+                <p>Check the model and generation before stringing. A matching diagram confirms the route and knots only.</p>
+                <section id="yonex-guide" hidden>
+                    <details id="model-details">
+                        <summary id="model-count"></summary>
+                        <ul id="models"></ul>
+                    </details>
+                    <a target="_blank" rel="noopener noreferrer" href="https://us.yonex.com/pages/stringing-instructions">Yonex stringing instructions</a>
+                    <p><a id="yonex-pdf" target="_blank" rel="noopener noreferrer" href="https://cdn.shopify.com/s/files/1/0710/8457/2893/files/stringing_instructions_badminto.pdf?v=1762816299"></a></p>
+                    <p id="uk-reference"><a target="_blank" rel="noopener noreferrer" href="https://cdn.shopify.com/s/files/1/1037/9241/0965/files/YYUK_Badminton_2026_Digital_Version_AW_LR.pdf?v=1785270143#page=74"></a></p>
+                </section>
+                <section id="lining-guide" hidden>
+                    <p><a target="_blank" rel="noopener noreferrer" href="https://beststringer.com/li-ning-stringing-method-guide-for-badminton-players/">Best Stringer Worldwide · Li-Ning guide</a> (independent)</p>
+                    <p><a id="lining-diagram" target="_blank" rel="noopener noreferrer" hidden></a></p>
+                    <p>Best Stringer Worldwide provides an independent diagram. Confirm the hole numbers and tie-offs for your model.</p>
+                </section>
+                <section id="victor-guide" hidden>
+                    <p>The Victor booklet does not list specific models.</p>
+                    <a target="_blank" rel="noopener noreferrer" href="https://www.victor-europe.com/page/downloads">Victor Europe downloads</a>
+                    <p><a target="_blank" rel="noopener noreferrer" href="https://www.yumpu.com/en/embed/view/unb1wELlkyg8Z6Mt">Victor stringing patterns booklet</a></p>
+                </section>
+                <a id="bsw-diagram" target="_blank" rel="noopener noreferrer" hidden>Best Stringer Worldwide · reference diagram (SVG)</a>
+                <details>
+                    <summary>How to measure</summary>
+                    <p>Measure racket length from the handle butt to the top of the frame. Each portion is rounded to the nearest half racket length, and the total adds those rounded portions. Use the Prepare column for cut lengths in metres.</p>
+                    <p>Route estimates the string path on a 195 × 250 mm grommet layout. Prepare adds at least 25 cm per free end for tensioning and knots. Each portion rounds up to 5 cm, with at least 9.50 m in total. Check that the string reaches your tensioner before cutting.</p>
+                </details>
+                <details>
+                    <summary>Verification key</summary>
+                    <div class="key">
+                        <span data-state="verified">Matches manufacturer guide</span>
+                        <span data-state="independent">Matches independent diagram</span>
+                        <span data-state="pending">Pending verification</span>
+                        <span data-state="conflict">Discrepancy identified</span>
+                    </div>
+                </details>
             </section>
         </section>
     </main>
