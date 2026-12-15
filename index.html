@@ -19,7 +19,7 @@
         <div class="viewer">
             <section aria-label="Viewer controls">
                 <div class="filters">
-                    <input type="search" id="search" aria-label="Search patterns" placeholder="Search patterns">
+                    <input type="search" id="search" aria-label="Pattern or model" placeholder="Pattern or model">
                     <select id="holes" aria-label="Hole count">
                         <option value="">All holes</option>
                         <option>72</option><option>76</option><option>80</option>
@@ -32,12 +32,26 @@
                     <details>
                         <summary><span id="light"></span></summary>
                         <div class="key">
-                            <span data-state="verified">Manufacturer verified</span>
+                            <span data-state="verified">Matches manufacturer guide</span>
                             <span data-state="pending">Pending verification</span>
                             <span data-state="conflict">Discrepancy identified</span>
                         </div>
-                        <p>Check your exact model before stringing. Markers follow the original pattern notes.</p>
+                        <p>Check your exact model before stringing. Green covers routing and knots for the listed models only. String lengths are estimates.</p>
                     </details>
+                    <section id="yonex72" hidden>
+                        <a href="https://us.yonex.com/pages/stringing-instructions">Yonex stringing instructions</a>
+                        <p><a href="https://cdn.shopify.com/s/files/1/0710/8457/2893/files/stringing_instructions_badminto.pdf?v=1762816299">PDF · p. 155, bottom right</a></p>
+                        <details>
+                            <summary>Models listed by Yonex (21)</summary>
+                            <ul id="models">
+                                <li>AX02A, AX02C, AX02F, AXE13</li>
+                                <li>NF-002A, NF002C, NF002F, NF-001A, NF-001C, NF-001F, NF-E13</li>
+                                <li>ISO-TR1, ISO-TR0, ISOL3</li>
+                                <li>MP8LT, MP5LT, MP2, MP1, MP2JR</li>
+                                <li>B7000MDM, B4000</li>
+                            </ul>
+                        </details>
+                    </section>
                     <strong>Tie-off holes</strong>
                     <div id="knots"></div>
                     <section id="prep" aria-labelledby="prep-title">
@@ -87,7 +101,7 @@
 
             <section class="diagram-panel" aria-label="Selected pattern">
                 <section id="pattern-notes" hidden>
-                    <h2>Original pattern notes</h2>
+                    <h2>Pattern notes</h2>
                     <p id="notes"></p>
                 </section>
             </section>

@@ -22,6 +22,8 @@ const knots = document.querySelector('#knots');
 // As viewed on screen. First letter is top/bottom, second is left/right.
 // Each pair follows the short/long or mains/crosses order in the notes.
 const tieOffs = {
+    YY_72: 'BL8 BR8 BR6 TR5',
+    ZZ_72: 'BL8 BR8 BL7 TL5',
     SZ_72: 'BL8 TR6', SZ_76_V1: 'BL8 TL6', SZ_76_V2: 'BL8 TL5', SZ_80: 'BR6 TL6',
     VT_72: 'BL8 TR6', VT_76_V1: 'BL8 TL6', VT_76_V2: 'BL8 TL5', VT_80: 'BL6 TR6',
     LN_72: 'BR8 TL6', LN_76_V1: 'BR8 TR6', LN_76_V2: 'BR8 TR5', LN_80: 'BR6 TL6',
@@ -30,13 +32,14 @@ const tieOffs = {
     HBP_V2_72: 'BR8 TL6', HBP_V2_76_V1: 'BR7 TL6', HBP_V2_76_V2: 'BR8 TR5', HBP_V2_80: 'BR6 TL6',
 };
 for (const family of ['YY', 'ZZ']) {
-    tieOffs[family + '_72'] = 'BL8 BR8 BL7 TL5';
     tieOffs[family + '_76_V1'] = tieOffs[family + '_76_V2'] = 'BL8 BR8 BL7 TR5';
     tieOffs[family + '_80'] = 'BL6 BR6 BL5 TL6';
 }
 
 // Assign verified or conflict only after comparing a manufacturer reference.
-const reviews = {};
+const reviews = { YY_72: 'verified' };
+const yonex72 = document.querySelector('#yonex72');
+const modelCodes = document.querySelector('#models').textContent.toLowerCase().replaceAll('-', '');
 const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
 
 function reviewFor(id) {
@@ -84,6 +87,7 @@ racketInput.addEventListener('input', updatePreparation);
 
 function showGuide(svg, id) {
     const review = reviewFor(id);
+    yonex72.hidden = id !== 'YY_72';
     light.dataset.state = review.state;
     light.textContent = review.label;
     const markers = document.createElementNS(svg.namespaceURI, 'g');
@@ -240,7 +244,8 @@ function filterPatterns() {
             const id = code + '_' + variant;
             const title = name + ' · ' + count + ' holes' + (version ? ' · ' + version : '');
             const keywords = (title + ' ' + id).toLowerCase();
-            if (!terms.every(term => keywords.includes(term))) continue;
+            if (!terms.every(term => keywords.includes(term) ||
+                (id === 'YY_72' && modelCodes.includes(term.replaceAll('-', ''))))) continue;
             const review = reviewFor(id);
             // Native mobile pickers render option text without custom HTML.
             const option = new Option(review.dot + ' ' + title, id, false, id === previous);
