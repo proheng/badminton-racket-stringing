@@ -251,13 +251,18 @@ input[type=range] { height: 28px; }
     .viewer #diagram { position: sticky; top: 1rem; }
 }
 
-#language {
+.language-control {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
     float: right;
     width: auto;
     font-size: 1rem;
     margin: 0 0 .5rem .75rem;
 }
+.language-control label, #language { width: auto; margin: 0; }
+.language-control label { font-weight: 600; }
 .picker, .about h1 { clear: both; }
 @media (max-width: 42rem) {
-    #language { float: none; display: block; margin: 0 0 .65rem auto; }
+    .language-control { float: none; justify-content: flex-end; margin: 0 0 .65rem auto; }
 }

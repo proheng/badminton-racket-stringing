@@ -133,12 +133,17 @@ const language = (() => {
             if (en) bindings.push(() => el.setAttribute(attr, text(en, translations[en])));
         }
     }
-    (document.querySelector('header') || document.querySelector('main')).prepend(picker);
+    const languageControl = document.createElement('div');
+    languageControl.className = 'language-control';
+    const label = document.createElement('label');
+    label.htmlFor = picker.id;
+    languageControl.append(label, picker);
+    (document.querySelector('header') || document.querySelector('main')).prepend(languageControl);
     function apply() {
         locale = preferred();
         document.documentElement.lang = locale;
         picker.options[0].textContent = text('Auto', '跟随浏览器');
-        picker.setAttribute('aria-label', text('Language', '语言'));
+        label.textContent = text('Language', '语言');
         bindings.forEach(update => update());
         window.dispatchEvent(new Event('viewerlanguage'));
     }
