@@ -32,7 +32,7 @@ const tieOffs = {
     VT_70: 'TL11 TR11 TR5 BR6', VT_72: 'BL7 BR7 BR9 TL6',
     VT_76: 'BL6 BR6 BL9 TL5', VT_80: 'BL6 BR6 BR5 TR6', VT_88: 'BL8 BR8 BL13 TL6',
     VT_72_legacy: 'BL8 TR6', VT_76_V1: 'BL8 TL6', VT_76_V2: 'BL8 TL5', VT_80_legacy: 'BL6 TR6',
-    LN_72: 'BR8 TL6', LN_76_V1: 'BR8 TR5', LN_76_V2: 'BR8 TR5', LN_80: 'BR6 TL6',
+    LN_68: 'BR8 TR5', LN_72: 'BR8 TL6', LN_76_V1: 'BR8 TR6', LN_76_V2: 'BR8 TR5', LN_80: 'BR6 TL6',
     HBB_72: 'BL8 TR6', HBB_76_V1: 'BL8 TL6', HBB_76_V2: 'BL8 TL5', HBB_80: 'BR6 TL6',
     HBP_V1_72: 'BR8 TL6', HBP_V1_76_V1: 'BR8 TR6', HBP_V1_76_V2: 'BR8 TR5', HBP_V1_80: 'TR6 BL6',
     HBP_V2_72: 'BR8 TL6', HBP_V2_76_V1: 'BR7 TL6', HBP_V2_76_V2: 'BR8 TR5', HBP_V2_80: 'BR6 TL6',
@@ -110,15 +110,34 @@ const victorGuide = {
 const victorVariants = ['70', '72', '76', '80', '88', '72_legacy', '76_V1', '76_V2', '80_legacy'];
 
 // Measured from the one-piece library drawings, not model specifications.
-const liningCrosses = { LN_72: 22, LN_76_V1: 21, LN_76_V2: 21, LN_80: 22 };
+const liningRoutes = {
+    LN_68: 'Bottom 9 → 12, top 12 → 10, bottom 10. Start crosses at bottom left 9.',
+    LN_72: 'Bottom 9 → 12, top 11 → 10, bottom 10. Start crosses at bottom left 9.',
+    LN_76_V1: 'Bottom 9 → 12, top 15 → 13, bottom 10. Start crosses at bottom left 9.',
+    LN_76_V2: 'Alternate layout with outer mains at top 16 and 14. The independent guide covers V1 only.',
+    LN_80: 'Bottom 10 → 14, top 15 → 13, bottom 12. Start crosses at bottom left 8.',
+};
+const liningCrosses = { LN_68: 21, LN_72: 22, LN_76_V1: 21, LN_76_V2: 21, LN_80: 22 };
 
 function showReference(id) {
     const crosses = liningCrosses[id];
     document.querySelector('#lining-guide').hidden = !crosses;
-    document.querySelector('#lining-warning').hidden = id !== 'LN_76_V1';
+    const warning = document.querySelector('#lining-warning');
+    warning.textContent = {
+        LN_76_V1: 'This animation follows the written guide to top right 6. The guide’s diagram shows 5. Confirm the tie-off for your model before stringing.',
+        LN_80: 'This animation follows the drawing from bottom 10 to 14. The text says 9 to 14 but also says to skip three holes. Check the frame before stringing.',
+    }[id] || '';
+    warning.hidden = !warning.textContent;
+    const drawing = document.querySelector('#lining-diagram');
+    drawing.hidden = !crosses || id === 'LN_76_V2';
+    if (!drawing.hidden) {
+        const count = id.split('_')[1];
+        drawing.textContent = 'View the ' + count + '-hole reference diagram (SVG)';
+        drawing.href = 'https://beststringer.com/wp-content/plugins/bsw-string-tool-title-heading-only-v1.3.12/assets/img/LN_' + count + '.svg';
+    }
     if (crosses) {
         document.querySelector('#lining-layout').textContent =
-            'Library diagram · One piece · 22 mains · ' + crosses + ' crosses';
+            'One piece · 22 mains · ' + crosses + ' crosses. ' + liningRoutes[id];
     }
     document.querySelector('#victor-guide').hidden = !id.startsWith('VT_');
     if (id.startsWith('VT_')) {
@@ -150,11 +169,11 @@ function showReference(id) {
 }
 
 const reviews = {
-    LN_76_V1: 'conflict',
+    LN_68: 'independent', LN_72: 'independent', LN_76_V1: 'conflict', LN_80: 'conflict',
     VT_70: 'verified', VT_72: 'verified', VT_76: 'verified', VT_80: 'verified', VT_88: 'verified',
     YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
     YY_76_V2: 'verified', YY_78: 'verified', YY_80: 'verified' };
-const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
+const reviewDots = { independent: '🟡', verified: '🟢', pending: '🟡', conflict: '🔴' };
 
 function reviewFor(id) {
     const state = reviews[id] ?? 'pending';
@@ -229,7 +248,7 @@ function showGuide(svg, id) {
         knots.append(item);
         const ring = document.createElementNS(svg.namespaceURI, 'circle');
         if (id === 'LN_76_V1' && i === 1) {
-            item.textContent += ' (drawing only, note says 6)';
+            item.textContent += ' (written guide, drawing shows 5)';
             ring.classList.add('disputed');
         }
         ring.setAttribute('cx', hole.getAttribute('cx'));
@@ -353,6 +372,7 @@ const families = {
     HBB: 'Haribito Basic', HBP_V1: 'Haribito Pro 21', HBP_V2: 'Haribito Pro 22',
 };
 const variants = ['72', '76_V1', '76_V2', '80'];
+const liningVariants = ['68', ...variants];
 const yonexVariants = ['68', '72', '76_V1', '76_V2', '78', '80'];
 const codeIndex = new Map(Object.keys(yonexPatterns).flatMap(id =>
     modelsFor(id).map(model => [normalize(model).replaceAll(' ', ''), id])));
@@ -440,7 +460,7 @@ function filterPatterns() {
     const exactId = codeIndex.get(query.replaceAll(' ', '').replace(/^yonex/, ''));
     const results = [];
     for (const [code, name] of Object.entries(families)) {
-        for (const variant of (code === 'YY' ? yonexVariants : code === 'VT' ? victorVariants : variants)) {
+        for (const variant of (code === 'YY' ? yonexVariants : code === 'VT' ? victorVariants : code === 'LN' ? liningVariants : variants)) {
             const [count, version] = variant.split('_');
             if (holes.value && count !== holes.value) continue;
             const id = code + '_' + variant;
