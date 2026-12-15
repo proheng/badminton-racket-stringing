@@ -29,7 +29,9 @@
                     </select>
                 </div>
                 <label for="pattern" id="count">Stringing pattern</label>
-                <select id="pattern"></select>
+                <select id="pattern">
+                    <button><selectedcontent></selectedcontent></button>
+                </select>
                 <div><p id="match-hint" role="status" hidden></p><p id="status" role="status"></p></div>
                 <aside id="guide" hidden>
                     <details>
@@ -58,8 +60,6 @@
                         <p><a target="_blank" rel="noopener noreferrer" href="https://beststringer.com/li-ning-stringing-method-guide-for-badminton-players/">Best Stringer Worldwide · Li-Ning guide</a> (independent)</p>
                         <p><a id="lining-diagram" target="_blank" rel="noopener noreferrer" hidden></a></p>
                         <p>Li-Ning specifies mains first, then crosses. These guides do not confirm the numbered route or tie-offs for a specific model.</p>
-                        <p><a target="_blank" rel="noopener noreferrer" href="https://www.lining.com/product-usage-instructions">Li-Ning racket instructions</a></p>
-                        <p><a target="_blank" rel="noopener noreferrer" href="https://in.lining.studio/pages/stringing-guide">Li-Ning India stringing guide</a></p>
                     </section>
                     <section id="victor-guide" hidden>
                         <p id="victor-layout"></p>
@@ -67,21 +67,21 @@
                         <a target="_blank" rel="noopener noreferrer" href="https://www.victor-europe.com/page/downloads">Victor Europe downloads</a>
                         <p><a target="_blank" rel="noopener noreferrer" href="https://www.yumpu.com/en/embed/view/unb1wELlkyg8Z6Mt">Victor stringing patterns booklet</a></p>
                     </section>
+                    <a id="bsw-diagram" target="_blank" rel="noopener noreferrer" hidden>Best Stringer Worldwide · reference diagram (SVG)</a>
                     <strong>Tie-off holes</strong>
                     <div id="knots"></div>
                     <section id="prep" aria-labelledby="prep-title">
                         <strong id="prep-title">String preparation</strong>
                         <table>
-                            <thead><tr><th scope="col">String</th><th scope="col">Metres</th><th scope="col">Racket lengths</th></tr></thead>
+                            <thead><tr><th scope="col">String</th><th scope="col">Drawn route</th><th scope="col">Prepare</th><th scope="col">Racket lengths</th></tr></thead>
                             <tbody id="split"></tbody>
                         </table>
-                        <label>Racket length (mm)
-                            <input id="racket-mm" type="number" inputmode="numeric" min="300" max="800" value="675">
-                        </label>
+                        <label>Racket length (mm) <input id="racket-mm" type="number" inputmode="numeric" min="300" max="800" value="675" required></label>
                         <p id="conversion" aria-live="polite"></p>
                         <details>
                             <summary>How to measure</summary>
-                            <p>Measure from the handle butt to the top of the frame. Count full lengths and use the midpoint for a half.</p>
+                            <p>Measure racket length from the handle butt to the top of the frame. Each portion is rounded to the nearest half racket length, and the total adds those rounded portions. Use the Prepare column for cut lengths in metres.</p>
+                            <p>The drawn route uses a reference grommet span of 195 × 250 mm. Prepare includes at least 25 cm per free end for tensioning and tying off, rounds up to 5 cm, and uses 9.50–10.00 m in total. Check that the spare string reaches your tensioner before cutting.</p>
                             <p id="piece-note"></p>
                         </details>
                     </section>
