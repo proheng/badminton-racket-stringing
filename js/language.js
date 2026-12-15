@@ -32,7 +32,7 @@ const language = (() => {
         览覽 计計 认認 记記 词詞 该該 语語 说說 请請 谢謝 贴貼 资資
         载載 输輸 边邊 达達 过過 这這 进進 适適 选選 采採 键鍵 长長
         间間 阅閱 随隨 页頁 顶頂 项項 预預 复複 里裡 余餘 准準 注註
-        顺順 验驗 录錄 冲衝 历歷 点點
+        联聯 馈饋 维維 护護 报報 错錯 误誤 议議 见見 顺順 验驗 录錄 冲衝 历歷 点點
     `.trim().split(/\s+/).map(pair => [...pair]));
     function text(en, zh) {
         if (locale === 'en' || !zh) return en;
@@ -108,6 +108,10 @@ const language = (() => {
         'The 68- and 78-hole diagrams were drawn for this viewer using the': '本站的 68 孔与 78 孔穿线图依据以下资料绘制：',
         'Yonex stringing guide': '尤尼克斯穿线指南',
         '. Check the model code and generation before choosing a pattern.': '。选择穿线法前请核对型号和代数。',
+        'Contact and feedback': '联系与反馈',
+        'Viewer maintainer on GitHub': '本站维护者的 GitHub 主页',
+        'Report a pattern error or suggest an improvement': '报告穿线图错误或提出改进建议',
+        'GitHub issues are public. Please leave out personal information.': 'GitHub 上的反馈公开可见，请勿填写个人信息。',
         'Community credits': '社区致谢', 'In the': '在', 'original acknowledgments': '原版致谢中',
         ', Song credits Chuanxianzhu (Stringing Pig) and the people who shared tutorials on the Stringing Techniques Tieba forum, BadmintonCN, Bilibili and Youku.': '，Song 感谢穿线猪以及在穿线技术贴吧、中羽在线、哔哩哔哩和优酷分享教程的朋友。',
     };
