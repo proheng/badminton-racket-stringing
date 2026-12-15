@@ -373,16 +373,19 @@ function matchPattern(id, title, name, query) {
     const compact = terms.join('');
     const score = fields => terms.reduce((sum, term) =>
         sum + Math.min(...fields.map(word => wordScore(term, word))), 0);
-    let best = { score: query ? score(words) : 0 };
+    const titleScore = query ? score(words) : 0;
+    let best = { score: titleScore };
     if (!query || best.score === 0) return best;
+    const candidates = [];
     for (const model of modelsFor(id)) {
         const code = normalize(model).replaceAll(' ', '');
         if (compact === code) return { score: -1, model, exact: true };
         const aliases = searchWords(code, modelName(code), code.replace(/^[23](?=[a-z])/, ''));
         const candidate = Math.min(score([...words, ...aliases]), wordScore(compact, code));
+        if (Number.isFinite(candidate) && candidate < titleScore) candidates.push({ model, score: candidate });
         if (candidate < best.score) best = { score: candidate, model };
     }
-    return best;
+    return { ...best, candidates };
 }
 
 function showMatch() {
@@ -416,12 +419,13 @@ function filterPatterns() {
             option.toggleAttribute('data-short-long', !['YY', 'ZZ'].includes(code));
             if (match.model) option.dataset.match = match.exact ? 'Model code matched · ' + match.model
                 : 'Possible match · ' + match.model + '. Check the full model code before stringing.';
-            results.push({ option, score: match.score });
+            results.push({ option, ...match });
         }
     }
     results.sort((a, b) => a.score - b.score);
     const best = results[0]?.score;
     const visible = results.filter(result => best < 0 ? result.score === best : best > 1 || result.score <= 1);
+    renderSuggestions(visible, query);
     pattern.replaceChildren(...visible.map(result => result.option));
     if (visible.some(result => result.score === best && result.option.value === previous)) pattern.value = previous;
     pattern.disabled = !pattern.length;
@@ -525,6 +529,84 @@ layers.onchange = () => {
 pattern.onchange = () => {
     showMatch();
     loadPattern();
+};
+const suggestions = document.querySelector('#suggestions');
+let active = -1;
+
+function closeSuggestions() {
+    suggestions.children[active]?.setAttribute('aria-selected', 'false');
+    active = -1;
+    suggestions.hidden = true;
+    search.setAttribute('aria-expanded', 'false');
+    search.removeAttribute('aria-activedescendant');
+}
+
+function renderSuggestions(results, query) {
+    closeSuggestions();
+    suggestions.replaceChildren();
+    if (!query) return;
+    const prefix = query.replaceAll(' ', '').replace(/^yonex/, '');
+    const completion = model => {
+        const code = normalize(model || '').replaceAll(' ', '');
+        return code.startsWith(prefix) ? code.length : Infinity;
+    };
+    const choices = results.flatMap(({ option, candidates, model, score }) => {
+        const matches = candidates?.length ? candidates : [{ model, score }];
+        return matches.map(match => ({ option, ...match }));
+    }).sort((a, b) => a.score - b.score || completion(a.model) - completion(b.model));
+    for (const { option, model } of choices.slice(0, 8)) {
+        const row = document.createElement('div');
+        const title = option.dataset.name;
+        const review = reviewFor(option.value);
+        row.id = 'suggestion-' + suggestions.childElementCount;
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', 'false');
+        row.setAttribute('aria-label', [model, title, review.label].filter(Boolean).join(', '));
+        row.textContent = review.dot + ' ' + (model || title);
+        if (model) {
+            const detail = document.createElement('small');
+            detail.textContent = title;
+            row.append(detail);
+        }
+        row.onclick = () => {
+            search.value = model || title;
+            search.blur();
+            filterPatterns();
+        };
+        suggestions.append(row);
+    }
+    if (document.activeElement === search) openSuggestions();
+}
+
+function openSuggestions() {
+    if (!suggestions.childElementCount || !suggestions.hidden) return;
+    suggestions.hidden = false;
+    suggestions.scrollTop = 0;
+    search.setAttribute('aria-expanded', 'true');
+}
+
+suggestions.onmousedown = event => event.preventDefault();
+search.onblur = closeSuggestions;
+search.onfocus = search.onclick = openSuggestions;
+search.onkeydown = event => {
+    if (event.isComposing) return;
+    const rows = suggestions.children;
+    if (event.key === 'Escape' && !suggestions.hidden) {
+        event.preventDefault();
+        closeSuggestions();
+    } else if (event.key === 'Enter' && !suggestions.hidden) {
+        event.preventDefault();
+        rows[Math.max(active, 0)].click();
+    } else if (rows.length && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+        event.preventDefault();
+        openSuggestions();
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        active = active < 0 ? (delta > 0 ? 0 : rows.length - 1)
+            : (active + delta + rows.length) % rows.length;
+        for (const row of rows) row.setAttribute('aria-selected', String(row === rows[active]));
+        search.setAttribute('aria-activedescendant', rows[active].id);
+        rows[active].scrollIntoView({ block: 'nearest' });
+    }
 };
 search.oninput = holes.onchange = filterPatterns;
 filterPatterns();
