@@ -22,6 +22,8 @@ const knots = document.querySelector('#knots');
 // As viewed on screen. First letter is top/bottom, second is left/right.
 // Each pair follows the short/long or mains/crosses order in the notes.
 const tieOffs = {
+    YY_68: 'BL8 BR8 BL6 TR5',
+    YY_78: 'BL8 BR8 BL6 TL5',
     YY_80: 'BL8 BR8 BL6 TR5',
     ZZ_80: 'BL6 BR6 BL5 TL6',
     YY_72: 'BL8 BR8 BR6 TR5',
@@ -40,6 +42,16 @@ for (const family of ['YY', 'ZZ']) {
 
 // Model codes follow the published diagrams. UK additions are listed separately.
 const yonexPatterns = {
+    YY_68: {
+        diagram: '154, middle left',
+        route: 'Astrox 99 · 22 mains · 21 crosses · Last cross at A6. Check the generation. 3AX99 uses 76 V2.',
+        models: ['AX99-P, AX99-T, AX99-G, AX99-PL'],
+    },
+    YY_78: {
+        diagram: '154, bottom left', ukPage: 144,
+        route: 'Nanoflare 800 · 22 mains · 22 crosses · Last cross at A8. NF-800PL uses 76 V1.',
+        models: ['NF-800P, NF-800T, NF-800G'],
+    },
     YY_80: {
         diagram: '155, middle right', ukPage: 145,
         route: 'Astrox Nextage · 22 mains · 21 crosses · Last cross at A8',
@@ -109,7 +121,8 @@ function showReference(id) {
     }
 }
 
-const reviews = { YY_80: 'verified', YY_72: 'verified', YY_76_V1: 'verified', YY_76_V2: 'verified' };
+const reviews = { YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
+    YY_76_V2: 'verified', YY_78: 'verified', YY_80: 'verified' };
 const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
 
 function reviewFor(id) {
@@ -302,6 +315,9 @@ const families = {
     HBB: 'Haribito Basic', HBP_V1: 'Haribito Pro 21', HBP_V2: 'Haribito Pro 22',
 };
 const variants = ['72', '76_V1', '76_V2', '80'];
+const yonexVariants = ['68', '72', '76_V1', '76_V2', '78', '80'];
+const codeIndex = new Map(Object.keys(yonexPatterns).flatMap(id =>
+    modelsFor(id).map(model => [normalize(model).replaceAll(' ', ''), id])));
 
 // Match each model separately so terms from different rackets cannot combine.
 function normalize(value) {
@@ -379,18 +395,18 @@ function showMatch() {
 function filterPatterns() {
     const previous = pattern.value || 'SZ_76_V1';
     const query = normalize(search.value);
-    // These models have their own layout in the Yonex guide. Never suggest
-    // NF-800PL for a search for the Pro, Tour or Game version.
-    const unsupported = /^(yonex)?(nf|nanoflare)800(p|pro|t|tour|g|game)$/.test(query.replaceAll(' ', ''));
+    // A hole filter must never substitute a near match for a known model code.
+    const exactId = codeIndex.get(query.replaceAll(' ', '').replace(/^yonex/, ''));
     const results = [];
     for (const [code, name] of Object.entries(families)) {
-        for (const variant of variants) {
+        for (const variant of (code === 'YY' ? yonexVariants : variants)) {
             const [count, version] = variant.split('_');
             if (holes.value && count !== holes.value) continue;
             const id = code + '_' + variant;
+            if (exactId && id !== exactId) continue;
             const title = name + ' · ' + count + ' holes' + (version ? ' · ' + version : '');
             const match = matchPattern(id, title, name, query);
-            if (unsupported || !Number.isFinite(match.score)) continue;
+            if (!Number.isFinite(match.score)) continue;
             const review = reviewFor(id);
             const label = match.model ? title + ' · ' + match.model : title;
             const option = new Option(review.dot + ' ' + label, id);
