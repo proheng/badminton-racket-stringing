@@ -61,6 +61,17 @@ def build(count):
     assert shared == ({'B9', 'B10', 'B12'} |
                       ({'A6', 'A7', 'A8', 'A9', 'A10', 'A12'} if count == 68 else {'A13', 'A15'}))
 
+    main_skip = ' Skip A8 and A10 on the mains.' if count == 78 else ''
+    cross_skip = ' Skip A11 and A9 on the crosses.' if count == 78 else ''
+    notes = f'''{model}. A means top and B means bottom.<br>
+Start the mains at the top centre.{main_skip} On both sides follow B9 → B12 → A{head[-2]} → A{head[-1]} → B10. Tie off at B8.<br>
+Knot at B6 on the left. Weave from B9 up to A{last}.{cross_skip} Tie off at A5 on the {'right' if count == 68 else 'left'}.<br>
+Split colours mark shared grommets. The drawing shows routing, not physical dimensions.'''
+    render(f'YY_{count}', f'Yonex · {count} holes', angles, mains, crosses, 'B8', -1, 'B6', 'A5', notes)
+
+
+def render(identifier, title, angles, mains, crosses, main_knot, start_side, start, finish, notes):
+    shared = set(mains).intersection(crosses)
     arrows = []
     labels = []
 
@@ -94,7 +105,7 @@ def build(count):
 
     paths = []
     for side, name in [(-1, 'vLeftLine'), (1, 'vRightLine')]:
-        paths.append(path(name, BLUE, [(side, hole) for hole in mains + ['B8']], 88))
+        paths.append(path(name, BLUE, [(side, hole) for hole in mains + [main_knot]], 88))
         for hole, angle in angles.items():
             x, y = frame_point(side, angle, 163)
             fill = ('#336699' if side < 0 else '#bc5800') if hole[0] == 'A' else ('#007798' if side < 0 else '#ae186c')
@@ -103,25 +114,22 @@ def build(count):
             labels.append(f'<circle cx="{round(x)}" cy="{round(y)}" r="25" fill="{fill}"/>'
                           f'<text x="{round(x)}" y="{round(y)+11}">{hole[1:]}</text>')
 
-    side = -1
-    route = [(side, 'B6')]
+    side = start_side
+    route = [(side, start)]
     for hole in crosses:
         route.extend([(side, hole), (-side, hole)])
         side *= -1
-    assert side == (1 if count == 68 else -1)
-    paths.append(path('hLine', RED, route + [(side, 'A5')], 105))
-    assert len(arrows) == 22 + len(crosses)
-    main_skip = ' Skip A8 and A10 on the mains.' if count == 78 else ''
-    cross_skip = ' Skip A11 and A9 on the crosses.' if count == 78 else ''
+    paths.append(path('hLine', RED, route + [(side, finish)], 105))
+    assert len(arrows) == len(mains) + len(crosses)
     markup = f'''<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yonex · {count} holes</title>
+<title>{title}</title>
 <link rel="stylesheet" href="./css/viewer.css">
 <main>
 <a href="./">Back to the interactive viewer</a>
-<h1>Yonex · {count} holes</h1>
+<h1>{title}</h1>
 <div class="svg-content" id="diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 3200" fill="none">
 <defs><linearGradient id="shared"><stop offset=".45" stop-color="#006da6"/><stop offset=".55" stop-color="#ad283a"/></linearGradient></defs>
@@ -141,15 +149,12 @@ def build(count):
 </g>
 </svg>
 </div>
-<p id="comment">{model}. A means top and B means bottom.<br>
-Start the mains at the top centre.{main_skip} On both sides follow B9 → B12 → A{head[-2]} → A{head[-1]} → B10. Tie off at B8.<br>
-Knot at B6 on the left. Weave from B9 up to A{last}.{cross_skip} Tie off at A5 on the {'right' if side == 1 else 'left'}.<br>
-Split colours mark shared grommets. The drawing shows routing, not physical dimensions.</p>
+<p id="comment">{notes}</p>
 </main>
 </html>
 '''
     for directory in (Path('public'), Path('.')):
-        (directory / f'YY_{count}.html').write_text(markup, encoding='utf-8')
+        (directory / f'{identifier}.html').write_text(markup, encoding='utf-8')
 
 
 if __name__ == '__main__':
