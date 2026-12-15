@@ -32,7 +32,7 @@ const language = (() => {
         览覽 计計 认認 记記 词詞 该該 语語 说說 请請 谢謝 贴貼 资資
         载載 输輸 边邊 达達 过過 这這 进進 适適 选選 采採 键鍵 长長
         间間 阅閱 随隨 页頁 顶頂 项項 预預 复複 里裡 余餘 准準 注註
-        录錄 冲衝 历歷 点點
+        顺順 验驗 录錄 冲衝 历歷 点點
     `.trim().split(/\s+/).map(pair => [...pair]));
     function text(en, zh) {
         if (locale === 'en' || !zh) return en;
@@ -61,10 +61,10 @@ const language = (() => {
         'Yonex stringing instructions': '尤尼克斯穿线指南',
         'Best Stringer Worldwide · Li-Ning guide': 'Best Stringer Worldwide · 李宁穿线指南',
         '(independent)': '（第三方）',
-        'Li-Ning specifies mains first, then crosses. These guides do not confirm the numbered route or tie-offs for a specific model.': '李宁要求先穿竖线，再穿横线。以下指南未列出具体型号的走线孔位和打结孔。',
+        'Best Stringer Worldwide provides an independent diagram. Confirm the hole numbers and tie-offs for your model.': '此图由第三方 Best Stringer Worldwide 提供。请按具体型号核对走线和打结孔。',
         'Li-Ning racket instructions': '李宁球拍使用说明',
         'Li-Ning India stringing guide': '李宁印度穿线指南',
-        'Head up · A top right · B bottom right · C top left · D bottom left. The booklet does not identify models.': '拍头朝上，A 为右上，B 为右下，C 为左上，D 为左下。手册未注明适用型号。',
+        'The Victor booklet does not list specific models.': '胜利手册未注明适用型号。',
         'Victor Europe downloads': '胜利欧洲下载中心',
         'Victor stringing patterns booklet': '胜利穿线图手册',
         'Best Stringer Worldwide · reference diagram (SVG)': 'Best Stringer Worldwide · 参考图（SVG）',
@@ -77,11 +77,15 @@ const language = (() => {
         'Racket length (mm)': '球拍全长（毫米）',
         'How to measure': '如何测量',
         'Measure racket length from the handle butt to the top of the frame. Each portion is rounded to the nearest half racket length, and the total adds those rounded portions. Use the Prepare column for cut lengths in metres.': '从拍柄底端量到拍框顶端即为一拍长。各段以半拍长为单位四舍五入后相加。剪线时请以“备线长度”一栏的米数为准。',
-        'The drawn route uses a reference grommet span of 195 × 250 mm. Prepare includes at least 25 cm per free end for tensioning and tying off, rounds up to 5 cm, and uses 9.50–10.00 m in total. Check that the spare string reaches your tensioner before cutting.': '图示线长按线孔跨度 195 × 250 毫米估算。每个自由线头至少预留 25 厘米用于拉线和打结，备线长度向上取整至 5 厘米的倍数，总长为 9.50–10.00 米。剪线前请确认余线能到达拉线机夹头。',
+        'Route estimates the string path on a 195 × 250 mm grommet layout. Prepare adds at least 25 cm per free end for tensioning and knots. Each portion rounds up to 5 cm, with at least 9.50 m in total. Check that the string reaches your tensioner before cutting.': '图示线长按线孔跨度 195 × 250 毫米估算。每个自由线头至少预留 25 厘米用于拉线和打结，备线长度向上取整至 5 厘米的倍数，总长至少为 9.50 米。剪线前请确认余线能到达拉线机夹头。',
         'Path walkthrough': '分步穿线',
         'Back': '上一步', 'Next': '下一步', 'Play': '播放', 'Reset': '重置',
         'Visible layers': '显示图层', 'Tie-off markers': '打结标记',
         'Hole labels': '线孔编号', 'Direction arrows': '走线箭头',
+        'Split colours mark shared holes. Rings mark tie-off holes.': '渐变色表示共用孔，圆环表示打结孔。',
+        'References and model fit': '参考资料与适用型号',
+        'Check the model and generation before stringing. A matching diagram confirms the route and knots only.': '穿线前请核对型号和代数。图示一致仅表示走线和打结孔位相符。',
+        'Verification key': '验证标记说明',
         'Selected pattern': '所选穿线图', 'Pattern notes': '穿线说明',
         'Short-side progress': '短边进度', 'Long-side progress': '长边进度',
         'Short-side path': '短边走线', 'Long-side path': '长边走线',
@@ -170,36 +174,6 @@ const yonexNotes = {
     YY_78: '适用 NF-800P、NF-800T 和 NF-800G。NF-800PL 请选 76 孔 V1。竖线跳过 A8、A10。|B9 → B12 → A15 → A13 → B10|左侧 B6 打结，从 B9 向上穿至 A8，跳过 A11、A9，在左侧 A5 收结。',
     YY_80: '适用 Astrox Nextage。竖线跳过 A8、B9、A10。A13、A15、B14 为共用孔。|B10 → B14 → A15 → A13 → B12|左侧 B6 打结，从 B9 向上穿至 A8，跳过 B10、B12、A11、A9，在右侧 A5 收结。',
 };
-function chineseNotes(id, source) {
-    const [family, count] = id.split('_');
-    const shared = '渐变色表示共用孔，圆环标出打结孔。';
-    if (yonexNotes[id]) {
-        const [note, route, cross] = yonexNotes[id].split('|');
-        return `A 为拍头，B 为拍底。竖线从拍头中央开始。${note}\n两侧按 ${route} 穿线，在 B8 收结。\n横线在${cross}\n${shared}`;
-    }
-    if (victorCrossNotes[id]) {
-        const route = source.match(/A1 → [A-D0-9 →]+/)?.[0];
-        if (!route) return source;
-        return `${victorCrossNotes[id]}\n拍头朝上，A 右上、B 右下、C 左上、D 左下。竖线从拍头中央开始，右侧走线为 ${route}，左侧对称。\n动画先显示横线起始结位置，请按上方说明的时机打结。${shared}`;
-    }
-    if (id === 'LN_68') return '一段式，22 条竖线、21 条横线。A 为拍头，B 为拍底。从拍头中央开始，两侧按 B9 → B12 → A12 → A10 → B10 穿线。右线在 B8 收结。横线从左侧 B9 向上穿至 A6，在右侧 A5 收结。' + shared;
-    if (family === 'VT' || family === 'LN') {
-        const gap = source.match(/with (\d+) cross-string/)?.[1];
-        if (!gap) return source;
-        const [a, b] = tieOffs[id].split(' ');
-        const extra = id === 'VT_76_V1' ? '部分球拍改用 5 号共用孔。' : '';
-        const route = family === 'LN' ? liningRouteZh(id) : '';
-        return `${count} 孔，最外侧竖线之间有 ${gap} 个横线孔。${route}\n短边在拍底 ${a.slice(2)} 号孔收结，长边在拍头 ${b.slice(2)} 号孔收结。${extra}${shared}`;
-    }
-    const [first, other] = count === '68' ? ['右', '左'] : ['左', '右'];
-    const notes = {
-        SZ: `${first}线穿完一条下部横线后暂停，用${other}线穿上部横线，最后用${first}线完成最下方的横线。`,
-        HBB: `先用${first}线穿下部横线并暂停，改用${other}线穿上部横线，再用${first}线完成下部横线。`,
-        HBP: id.startsWith('HBP_V1') ? '右线穿至拍头附近后暂停，用左线穿下部横线，再用右线穿最外侧竖线和上部横线。' : '右线穿至拍头附近后暂停，用左线穿下部横线，再用右线穿右侧外竖线。用左线穿另一侧外竖线和上部横线，最后用右线完成最下方的横线。',
-        ZZ: `先将中央竖线打结。另一段线从${first}下方起穿，在穿下部横线时绕穿外侧竖线，再完成上部横线。`,
-    };
-    return notes[family] + '\n来源：Best Stringer Worldwide';
-}
 function liningRouteZh(id) {
     const path = {LN_68:'9 → 12，拍头 12 → 10，拍底 10', LN_72:'9 → 12，拍头 11 → 10，拍底 10',
         LN_76:'9 → 12，拍头 15 → 13，拍底 10', LN_80:'10 → 14，拍头 15 → 13，拍底 12'}[id];

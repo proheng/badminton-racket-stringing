@@ -121,6 +121,9 @@ function showReference(id, family) {
     bswLink.hidden = !bswFamilies[family];
     if (!bswLink.hidden) bswLink.href = bswDiagramBase + bswFamilies[family] + '_' + id.split('_').at(-1) + '.svg';
     const crosses = liningCrosses[id];
+    document.querySelector("#lining-layout").hidden = !crosses;
+    document.querySelector("#victor-layout").hidden = !id.startsWith('VT_');
+    document.querySelector("#route").hidden = !yonexPatterns[id];
     document.querySelector('#lining-guide').hidden = !crosses;
     const drawing = document.querySelector('#lining-diagram');
     drawing.hidden = !crosses;
@@ -131,14 +134,14 @@ function showReference(id, family) {
     }
     if (crosses) {
         document.querySelector('#lining-layout').textContent =
-            t('One piece · 22 mains · ' + crosses + ' crosses. ' + liningRoutes[id],
-                `一段式 · 22 条竖线 · ${crosses} 条横线。${liningRouteZh(id)}`);
+            t('One piece · 22 mains · ' + crosses + ' crosses',
+                `一段式 · 22 条竖线 · ${crosses} 条横线。`);
     }
     document.querySelector('#victor-guide').hidden = !id.startsWith('VT_');
     if (id.startsWith('VT_')) {
         document.querySelector('#victor-layout').textContent = victorGuide[id]
-            ? t('Victor Europe · Two pieces · ' + victorGuide[id],
-                '胜利欧洲 · 两段式 · ' + victorGuide[id].split('.')[0].replace('mains','条竖线').replace('crosses','条横线') + '。' + victorCrossNotes[id])
+            ? t('Victor Europe · Two pieces · ' + victorGuide[id].split('.')[0],
+                '胜利欧洲 · 两段式 · ' + victorGuide[id].split('.')[0].replace('mains','条竖线').replace('crosses','条横线') + '。')
             : t('Legacy one-piece pattern. The Victor Europe booklet shows a different two-piece route. Check your exact frame.', '旧版一段式穿线法。胜利欧洲手册采用不同的两段式走线，请核对拍框。');
     }
     const entry = yonexPatterns[id];
@@ -178,9 +181,84 @@ const reviews = {
 // Text fallback for browsers that render the system select picker.
 const reviewDots = { independent: '🟢', verified: '🟢', pending: '🟡', conflict: '🔴' };
 
+// Keep route instructions separate from the source links and measurement guidance.
+function renderNotes(id, source) {
+    notes.replaceChildren();
+    function step(text) {
+        const item = document.createElement('li');
+        item.textContent = text;
+        notes.append(item);
+    }
+    const [family] = id.split('_');
+    const original = source.textContent.trim();
+    if (yonexPatterns[id]) {
+        const [hint, route, cross] = yonexNotes[id].split('|');
+        const lines = original.split('\n').map(line => line.trim().replace(/^\d+\. /, ''));
+        const mains = lines.find(line => line.startsWith('Start'));
+        const crosses = lines.find(line => /^(Knot at|Start the crosses)/.test(line));
+        step(t('A marks the top of the frame and B marks the bottom.', 'A 为拍头，B 为拍底。'));
+        const gap = lines.find(line => line.startsWith('This frame'));
+        if (gap) step(t(gap, hint.split('。')[0] + '。'));
+        if (!mains || !crosses) {
+            step(original);
+            return;
+        }
+        step(t(mains, '竖线从拍头中央开始。' + (hint.match(/竖线跳过[^。]+。/)?.[0] || '') +
+            '两侧按 ' + route + ' 穿线，在 B8 收结。'));
+        step(t(crosses.replace(' A means top and B means bottom.', ''), '横线在' + cross));
+        if (id === 'YY_80') step(t('A13, A15 and B14 are shared holes.', 'A13、A15、B14 为共用孔。'));
+        return;
+    }
+    if (victorGuide[id]) {
+        const path = original.match(/A1 → [A-D0-9 →]+/)?.[0] || original;
+        step(t('With the head up, A and B are top and bottom right. C and D are top and bottom left.', '拍头朝上，A 为右上，B 为右下，C 为左上，D 为左下。'));
+        step(t('Start the mains at the top centre. Follow this route on the right and mirror it on the left.',
+            '竖线从拍头中央开始。右侧按以下顺序穿线，左侧对称。'));
+        step(path);
+        step(t(victorGuide[id].replace(/^.*?crosses\. /, ''), victorCrossNotes[id]));
+        if (['VT_72', 'VT_76', 'VT_88'].includes(id)) {
+            step(t('The animation shows the anchor first. Wait until you have woven the indicated crosses before tying the starting knot.',
+                '动画先显示起始结的位置。请穿完上述指定条数的横线后再打起始结。'));
+        }
+        return;
+    }
+    if (family === 'VT' || family === 'LN') {
+        const gap = original.match(/with (\d+) cross-string/)?.[1];
+        if (gap) step(t(`There are ${gap} cross-string holes between the outermost mains on each side.`,
+            `两侧最外竖线之间各有 ${gap} 个横线孔。`));
+        const [short, long] = [...knots.children].map(item => item.textContent);
+        function tie(label) {
+            step(t('Tie off the ' + label.toLowerCase().replace(' · ', ' side at ') + '.', label.replace(' · ', '在') + ' 号孔收结。'));
+        }
+        if (family === 'LN') {
+            step(t('Start the mains at the top centre. Follow the outer route on both sides.',
+                '竖线从拍头中央开始，两侧按相同顺序穿最外侧竖线。'));
+            const [route, start] = liningRoutes[id].split('. ');
+            const [path, cross] = liningRouteZh(id).split('。');
+            step(t(route + '.', path + '。'));
+            tie(short);
+            step(t(start, cross + '。'));
+            if (id === 'LN_68') step(t('Work up to top hole 6 before tying off.', '横线向上穿至拍头 6 号孔后收结。'));
+        } else tie(short);
+        tie(long);
+        if (id === 'VT_76_V1') step(t('This drawing uses top left 6. Check the frame before using shared hole 5 instead.',
+            '图中使用左上 6 号孔。若要改用 5 号共用孔，请先核对拍框。'));
+        return;
+    }
+    const [first, other] = id.endsWith('_68') ? ['右', '左'] : ['左', '右'];
+    const instructions = {
+        SZ: `用${first}线穿一条下部横线后暂停。用${other}线穿上部横线。最后用${first}线完成最下方的横线。`,
+        HBB: `先用${first}线穿下部横线并暂停。改用${other}线穿上部横线。再用${first}线完成下部横线。`,
+        HBP: id.startsWith('HBP_V1') ? '右线穿至拍头附近后暂停。用左线穿下部横线。再用右线穿最外侧竖线和上部横线。' : '右线穿至拍头附近后暂停。用左线穿下部横线，再用右线穿右侧外竖线。用左线穿另一侧外竖线和上部横线。最后用右线完成最下方的横线。',
+        ZZ: `先将中央竖线打结。另一段线从${first}下方起穿。在穿下部横线时绕穿外侧竖线，再完成上部横线。`,
+    };
+    const steps = t(original.split('Source:')[0].trim(), instructions[family]);
+    steps.split(/(?<=\.)\s+|(?<=。)(?=.)/).forEach(step);
+}
+
 function reviewFor(id, family) {
     const state = reviews[id] ?? (bswFamilies[family] ? 'independent' : 'pending');
-    const label = guide.querySelector('.key [data-state="' + state + '"]').textContent;
+    const label = notesSection.querySelector('.key [data-state="' + state + '"]').textContent;
     return { state, label, dot: reviewDots[state] };
 }
 
@@ -217,7 +295,9 @@ function updatePreparation() {
     const conversion = document.querySelector('#conversion');
     body.replaceChildren();
     document.querySelector('#piece-note').textContent = onePiece
-        ? t('Keep the string in one piece. Measure the first listed length from one end and leave the rest for the other end.', '整根球线无需分剪。从一端量出表中第一段的长度，其余留给另一端。')
+        ? t('Keep the string in one piece. Measure the first amount in the Prepare column from one end and leave the rest for the other end.', '整根球线无需分剪。从一端量出表中第一段的长度，其余留给另一端。')
+        : option.dataset.family === 'ZZ'
+        ? t('Use two pieces. The first forms the central mains. The second forms the outer mains and crosses.', '分两段备线。第一段穿中央竖线，第二段穿外侧竖线和横线。')
         : t('Use separate pieces for the mains and crosses.', '竖线和横线分别备线。');
     const { verticalPaths, horizontalPath, grommetWidth, grommetHeight } = currentPattern;
     // Scale diagrams to a reference grommet span of 195 mm wide by 250 mm high.
@@ -396,9 +476,7 @@ async function loadPattern() {
         buildSteps();
         updateDiagram();
 
-        const originalNotes = source.querySelector('#comment');
-        const sourceNotes = originalNotes.textContent.trim();
-        notes.textContent = language.chinese ? t('', chineseNotes(option.value, sourceNotes)) : sourceNotes;
+        renderNotes(option.value, source.querySelector('#comment'));
         for (const spacing of svg.querySelectorAll('.hole-spacing')) {
             spacing.textContent = t(spacing.textContent, '共用孔之间有 ' + parseInt(spacing.textContent, 10) + ' 个线孔');
         }

@@ -22,6 +22,9 @@ def check(browser, url, locale, expected):
             page.wait_for_selector("#progress:enabled")
             body = page.inner_text("body")
             assert "undefined" not in body and "NaN" not in body, pattern
+            assert not page.locator("#guide a, #guide details").count(), pattern
+            assert page.locator("#pattern-notes a:visible").count(), pattern
+            assert page.locator("#notes li").count(), pattern
             assert re.search("[一-龥]", page.inner_text("#notes")), pattern
             assert page.evaluate("document.body.scrollWidth") <= 375, pattern
             page.locator("#reset").evaluate("button => button.click()")
