@@ -102,3 +102,25 @@ input[type=range] { height: 28px; }
     h1 { font-size: 1.4rem; }
     header p { display: none; }
 }
+
+#guide { background: white; border-radius: .7rem; padding: .75rem 1rem; margin-bottom: .75rem; }
+#guide details { margin-bottom: .5rem; border-bottom: 1px solid #dde5df; padding-bottom: .5rem; }
+#guide summary { cursor: pointer; font-weight: 600; }
+.key, #knots { display: grid; gap: .2rem; margin: .35rem 0; font-size: .92rem; }
+[data-state]::before, #guide strong::before {
+    content: "";
+    display: inline-block;
+    width: .72rem;
+    height: .72rem;
+    margin-right: .5rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px #0002;
+}
+[data-state="pending"]::before { background: #ffb516; }
+[data-state="verified"]::before { background: #168357; }
+[data-state="conflict"]::before { background: #d33136; }
+#guide strong::before { box-shadow: 0 0 0 3px #ad1672; }
+.markers circle { stroke: #ad1672; stroke-width: 13; fill: none; pointer-events: all; }
+@media (max-width: 44rem) {
+    #knots { grid-template-columns: 1fr 1fr; font-size: .82rem; }
+}
