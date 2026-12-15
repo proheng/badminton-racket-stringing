@@ -32,14 +32,78 @@ const tieOffs = {
     HBP_V2_72: 'BR8 TL6', HBP_V2_76_V1: 'BR7 TL6', HBP_V2_76_V2: 'BR8 TR5', HBP_V2_80: 'BR6 TL6',
 };
 for (const family of ['YY', 'ZZ']) {
-    tieOffs[family + '_76_V1'] = tieOffs[family + '_76_V2'] = 'BL8 BR8 BL7 TR5';
+    const start = family === 'YY' ? 'BL6' : 'BL7';
+    tieOffs[family + '_76_V1'] = tieOffs[family + '_76_V2'] = 'BL8 BR8 ' + start + ' TR5';
     tieOffs[family + '_80'] = 'BL6 BR6 BL5 TL6';
 }
 
-// Assign verified or conflict only after comparing a manufacturer reference.
-const reviews = { YY_72: 'verified' };
-const yonex72 = document.querySelector('#yonex72');
-const modelCodes = document.querySelector('#models').textContent.toLowerCase().replaceAll('-', '');
+// Model codes follow the published diagrams. UK additions are listed separately.
+const yonexPatterns = {
+    YY_72: {
+        diagram: '155, bottom right',
+        route: '22 mains · 22 crosses · Last cross at A7',
+        models: [
+            'AX02A, AX02C, AX02F, AXE13',
+            'NF-002A, NF002C, NF002F, NF-001A, NF-001C, NF-001F, NF-E13',
+            'ISO-TR1, ISO-TR0, ISOL3', 'MP8LT, MP5LT, MP2, MP1, MP2JR', 'B7000MDM, B4000',
+        ],
+    },
+    YY_76_V1: {
+        diagram: '155, top right', ukPage: 145,
+        route: '22 mains · 21 crosses · Last cross at A8',
+        models: [
+            'ARC7-PL, ARC2A, ARC2C, ARC2F',
+            'AX100G, AX77-T, AX77-PL, AX22RX, AX22F, AX22LT',
+            'AX7DG, AX3DGHF, AX3DGST, AX1DG, AX01A, AX01C, AX01F',
+            'NF-1000Z, NF-1000T, NF-1000G, NF-1000P',
+            'NF-800PL, 2NF-700P, 2NF-700T, 2NF-700G, 2NF700PL, NF-NT, NF-JR',
+        ],
+        ukExtra: 'AX100VAG',
+    },
+    YY_76_V2: {
+        diagram: '154, top left', ukPage: 144,
+        route: '22 mains · 21 crosses · Last cross at A7',
+        models: [
+            'ARC11-P, ARC11-T, ARC11-PL, ARC7-P, ARC7-T',
+            'AX100ZZ, AX100T, 3AX88S-P, 3AX88S-T, 3AX88S-G',
+            '3AX88D-P, 3AX88D-T, 3AX88D-G, 3AX88-PL, AX77-P, AX70',
+            'NF-70, NF-555, DUO-ZS',
+        ],
+        ukExtra: 'AX100ZVA, AX100TVA, 3AX99-P, 3AX99-T, 3AX99-G, 3AX99-PL',
+    },
+};
+
+function modelsFor(id) {
+    const guide = yonexPatterns[id];
+    if (!guide) return [];
+    return [...guide.models, guide.ukExtra].filter(Boolean).flatMap(group => group.split(', '));
+}
+
+function showReference(id) {
+    const entry = yonexPatterns[id];
+    document.querySelector('#yonex-guide').hidden = !entry;
+    if (!entry) return;
+    document.querySelector('#route').textContent = entry.route;
+    document.querySelector('#yonex-pdf').textContent = 'PDF · p. ' + entry.diagram;
+    const uk = document.querySelector('#uk-reference');
+    uk.hidden = !entry.ukPage;
+    uk.querySelector('a').textContent = 'Yonex UK 2026 · p. ' + entry.ukPage + ' (PDF)';
+    document.querySelector('#model-count').textContent = 'Models listed by Yonex (' + modelsFor(id).length + ')';
+    const list = document.querySelector('#models');
+    list.replaceChildren();
+    for (const group of entry.models) {
+        const item = document.createElement('li');
+        item.textContent = group;
+        list.append(item);
+    }
+    if (entry.ukExtra) {
+        const extra = document.createElement('li');
+        extra.textContent = 'Also in the UK 2026 guide — ' + entry.ukExtra;
+        list.append(extra);
+    }
+}
+
+const reviews = { YY_72: 'verified', YY_76_V1: 'verified', YY_76_V2: 'verified' };
 const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
 
 function reviewFor(id) {
@@ -87,7 +151,7 @@ racketInput.addEventListener('input', updatePreparation);
 
 function showGuide(svg, id) {
     const review = reviewFor(id);
-    yonex72.hidden = id !== 'YY_72';
+    showReference(id);
     light.dataset.state = review.state;
     light.textContent = review.label;
     const markers = document.createElementNS(svg.namespaceURI, 'g');
@@ -245,7 +309,7 @@ function filterPatterns() {
             const title = name + ' · ' + count + ' holes' + (version ? ' · ' + version : '');
             const keywords = (title + ' ' + id).toLowerCase();
             if (!terms.every(term => keywords.includes(term) ||
-                (id === 'YY_72' && modelCodes.includes(term.replaceAll('-', ''))))) continue;
+                modelsFor(id).some(model => model.toLowerCase().replaceAll('-', '') === term.replaceAll('-', '')))) continue;
             const review = reviewFor(id);
             // Native mobile pickers render option text without custom HTML.
             const option = new Option(review.dot + ' ' + title, id, false, id === previous);
