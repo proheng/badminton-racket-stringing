@@ -146,6 +146,8 @@ input[type=range] { height: 28px; }
 [data-state="conflict"]::before { background: #d33136; }
 @supports (appearance: base-select) {
     #pattern, #pattern::picker(select) { appearance: base-select; }
+    #pattern { display: flex; align-items: center; gap: .5rem; }
+    #pattern::picker-icon { flex: none; margin-inline-start: auto; }
     #pattern option { padding: .3rem .5rem; }
     #pattern .review-dot { font-size: 0; }
 }

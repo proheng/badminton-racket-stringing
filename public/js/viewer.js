@@ -181,40 +181,75 @@ function reviewFor(id, family) {
     return { state, label, dot: reviewDots[state] };
 }
 
-// Approximate share of the string used by the short side or mains.
-const firstShare = {
-    SZ: 0.33, VT: 0.30, LN: 0.30, HBB: 0.41,
-    HBP_V1: 0.40, HBP_V2: 0.33, YY: 0.55, ZZ: 0.48,
-};
 const racketInput = document.querySelector('#racket-mm');
+
+function scaledPathLength({ path }, scaleX, scaleY) {
+    // Scale the diagram's absolute move, line and Bézier coordinates before measuring the path.
+    // A translated or mirrored route has the same length, so only d needs to be copied.
+    const scaled = document.createElementNS(path.namespaceURI, 'path');
+    const data = path.getAttribute('d').replace(/([MLHVC])([^MLHVC]*)/g, (_, command, coordinates) => {
+        let index = 0;
+        return command + coordinates.replace(/[-+]?(?:\d*\.\d+|\d+\.?)(?:e[-+]?\d+)?/gi, number => {
+            const isX = command === 'H' || (command !== 'V' && index++ % 2 === 0);
+            return ' ' + Number(number) * (isX ? scaleX : scaleY);
+        });
+    });
+    scaled.setAttribute('d', data);
+    scaled.setAttribute('visibility', 'hidden');
+    path.ownerSVGElement.append(scaled);
+    try {
+        return scaled.getTotalLength() / 1000;
+    } finally {
+        scaled.remove();
+    }
+}
 
 function updatePreparation() {
     const option = pattern.selectedOptions[0];
-    if (!option) return;
-    const total = 13;
-    // Round only the first portion to a half racket and assign the remainder.
-    const first = Math.round(total * (victorGuide[option.value] ? 0.55 : firstShare[option.dataset.family]) * 2) / 2;
+    if (!option || !currentPattern) return;
     const onePiece = option.hasAttribute('data-short-long');
-    const names = onePiece ? ['Short side', 'Long side'] : ['Mains', 'Crosses'];
-    const mm = racketInput.valueAsNumber;
-    const valid = Number.isFinite(mm) && racketInput.validity.valid;
+    const names = onePiece ? (bswFamilies[option.dataset.family] ? ['Left string', 'Right string'] : ['Short side', 'Long side'])
+        : ['Mains', 'Crosses'];
     const body = document.querySelector('#split');
+    const conversion = document.querySelector('#conversion');
     body.replaceChildren();
-    for (const [i, length] of [first, total - first, total].entries()) {
+    document.querySelector('#piece-note').textContent = onePiece
+        ? 'Keep the string in one piece. Measure the first listed length from one end and leave the rest for the other end.'
+        : 'Use separate pieces for the mains and crosses.';
+    const { verticalPaths, horizontalPath, grommetWidth, grommetHeight } = currentPattern;
+    // Scale diagrams to a reference grommet span of 195 mm wide by 250 mm high.
+    const scaleX = 195 / grommetWidth;
+    const scaleY = 250 / grommetHeight;
+    const lengthOf = path => scaledPathLength(path, scaleX, scaleY);
+    const first = verticalPaths.reduce((sum, path) => sum + lengthOf(path), 0);
+    const second = lengthOf(horizontalPath);
+    // Each separate piece has two free ends; each portion of a one-piece pattern has one.
+    // Allow 25 cm per end and round each portion up to the nearest 5 cm.
+    const allowance = onePiece ? 25 : 50;
+    const minimum = [first, second].map(length => 5 * Math.ceil((100 * length + allowance) / 5));
+    const minimumTotal = minimum[0] + minimum[1];
+    const fits = minimumTotal <= 1000;
+    // Use at least 9.50 m for preparation, sharing any extra working length between the portions.
+    const spare = Math.max(0, 950 - minimumTotal);
+    const firstSpare = 5 * Math.floor(spare / 10);
+    const prepared = [minimum[0] + firstSpare, minimum[1] + spare - firstSpare, minimumTotal + spare];
+    const racketMM = racketInput.valueAsNumber;
+    const validRacket = racketInput.validity.valid;
+    const racketLengths = prepared.slice(0, 2).map(cm => Math.round(cm * 20 / racketMM) / 2);
+    racketLengths.push(racketLengths[0] + racketLengths[1]);
+    for (const [i, length] of [first, second, first + second].entries()) {
         const row = body.insertRow();
         const heading = document.createElement('th');
         heading.scope = 'row';
         heading.textContent = names[i] ?? 'Total';
         row.append(heading);
-        row.insertCell().textContent = valid ? (length * mm / 1000) + ' m' : '—';
-        row.insertCell().textContent = String(length).replace('.5', '½');
+        row.insertCell().textContent = length.toFixed(2) + ' m';
+        row.insertCell().textContent = fits ? (prepared[i] / 100).toFixed(2) + ' m' : '—';
+        row.insertCell().textContent = fits && validRacket ? racketLengths[i] : '—';
     }
-    document.querySelector('#conversion').textContent = valid
-        ? 'Estimate only. Check that both ends reach the tensioner with enough spare string for knots before cutting.'
-        : 'Enter a whole length from 300 to 800 mm.';
-    document.querySelector('#piece-note').textContent = onePiece
-        ? 'Keep the string in one piece. Measure the short side from one end and leave the rest for the long side.'
-        : 'Use separate pieces for the mains and crosses.';
+    conversion.textContent = fits
+        ? (validRacket ? '' : 'Enter a racket length of 300–800 mm to see the conversion.')
+        : 'The drawn route plus working allowance will not fit in 10 m at these dimensions.';
 }
 racketInput.addEventListener('input', updatePreparation);
 
@@ -232,6 +267,10 @@ function showGuide(svg, option) {
     knots.replaceChildren();
     const codes = tieOffs[id].split(' ');
     const holes = [...currentPattern.labels.querySelectorAll('circle[r="25"]')];
+    const xs = holes.map(hole => hole.cx.baseVal.value);
+    const ys = holes.map(hole => hole.cy.baseVal.value);
+    currentPattern.grommetWidth = Math.max(...xs) - Math.min(...xs);
+    currentPattern.grommetHeight = Math.max(...ys) - Math.min(...ys);
     const roles = codes.length === 4 ? ['Mains', 'Mains', 'Cross', 'Cross']
         : bswFamilies[family] ? ['Left string', 'Right string'] : ['Short', 'Long'];
     codes.forEach((code, i) => {
