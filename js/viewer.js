@@ -97,7 +97,16 @@ function modelsFor(id) {
     return [...guide.models, guide.ukExtra].filter(Boolean).flatMap(group => group.split(', '));
 }
 
+// Counts measured from the library SVGs, independent of manufacturer review.
+const victorCrosses = { VT_72: 22, VT_76_V1: 21, VT_76_V2: 21, VT_80: 22 };
+
 function showReference(id) {
+    const crosses = victorCrosses[id];
+    document.querySelector('#victor-guide').hidden = !crosses;
+    if (crosses) {
+        document.querySelector('#victor-layout').textContent =
+            'Library diagram · One piece · 22 mains · ' + crosses + ' crosses';
+    }
     const entry = yonexPatterns[id];
     document.querySelector('#yonex-guide').hidden = !entry;
     if (!entry) return;
