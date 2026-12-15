@@ -175,7 +175,11 @@ input[type=range] { height: 28px; }
 #prep th, #prep td { text-align: right; padding: .3rem .2rem; }
 #prep th:first-child { text-align: left; }
 #prep thead { color: #416152; }
-#prep td { white-space: nowrap; }
+#prep thead th, #prep td { white-space: nowrap; }
+@media (max-width: 23rem) {
+    #prep table { font-size: .8rem; }
+    #prep th, #prep td { padding-inline: .12rem; }
+}
 #prep tbody tr:last-child { background: #e6f4ec; font-weight: 700; }
 #prep label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 #prep input { width: 4.5rem; padding: .4rem; font: inherit; border: 1px solid #bbc9c1; border-radius: .4rem; }
