@@ -29,7 +29,9 @@ const tieOffs = {
     YY_72: 'BL8 BR8 BR6 TR5',
     ZZ_72: 'BL8 BR8 BL7 TL5',
     SZ_72: 'BL8 TR6', SZ_76_V1: 'BL8 TL6', SZ_76_V2: 'BL8 TL5', SZ_80: 'BR6 TL6',
-    VT_72: 'BL8 TR6', VT_76_V1: 'BL8 TL6', VT_76_V2: 'BL8 TL5', VT_80: 'BL6 TR6',
+    VT_70: 'TL11 TR11 TR5 BR6', VT_72: 'BL7 BR7 BR9 TL6',
+    VT_76: 'BL6 BR6 BL9 TL5', VT_80: 'BL6 BR6 BR5 TR6', VT_88: 'BL8 BR8 BL13 TL6',
+    VT_72_legacy: 'BL8 TR6', VT_76_V1: 'BL8 TL6', VT_76_V2: 'BL8 TL5', VT_80_legacy: 'BL6 TR6',
     LN_72: 'BR8 TL6', LN_76_V1: 'BR8 TR6', LN_76_V2: 'BR8 TR5', LN_80: 'BR6 TL6',
     HBB_72: 'BL8 TR6', HBB_76_V1: 'BL8 TL6', HBB_76_V2: 'BL8 TL5', HBB_80: 'BR6 TL6',
     HBP_V1_72: 'BR8 TL6', HBP_V1_76_V1: 'BR8 TR6', HBP_V1_76_V2: 'BR8 TR5', HBP_V1_80: 'TR6 BL6',
@@ -97,15 +99,22 @@ function modelsFor(id) {
     return [...guide.models, guide.ukExtra].filter(Boolean).flatMap(group => group.split(', '));
 }
 
-// Counts measured from the library SVGs, independent of manufacturer review.
-const victorCrosses = { VT_72: 22, VT_76_V1: 21, VT_76_V2: 21, VT_80: 22 };
+// Victor Europe, Stringing Patterns. Pages identify layouts, not racket models.
+const victorGuide = {
+    VT_70: '20 mains · 20 crosses. The caption says C5 but the drawing starts at A5. The diagram follows A5 down to B6. Confirm before use.',
+    VT_72: '22 mains · 23 crosses. Start at B8. Tie at B9 after two crosses. Finish at C6.',
+    VT_76: '22 mains · 22 crosses. Start at D8. Tie at D9 after two crosses. Finish at C5.',
+    VT_80: '22 mains · 22 crosses. Start at B8 and finish at A6. The lower cross knot is unnumbered. B5 is inferred.',
+    VT_88: '22 mains · 24 crosses. Start at D10. Tie after three crosses. Finish at C6. D13 and the shared holes need confirmation.',
+};
+const victorVariants = ['70', '72', '76', '80', '88', '72_legacy', '76_V1', '76_V2', '80_legacy'];
 
 function showReference(id) {
-    const crosses = victorCrosses[id];
-    document.querySelector('#victor-guide').hidden = !crosses;
-    if (crosses) {
-        document.querySelector('#victor-layout').textContent =
-            'Library diagram · One piece · 22 mains · ' + crosses + ' crosses';
+    document.querySelector('#victor-guide').hidden = !id.startsWith('VT_');
+    if (id.startsWith('VT_')) {
+        document.querySelector('#victor-layout').textContent = victorGuide[id]
+            ? 'Victor Europe · Two pieces · ' + victorGuide[id]
+            : 'Legacy one-piece pattern. The Victor Europe booklet shows a different two-piece route. Check your exact frame.';
     }
     const entry = yonexPatterns[id];
     document.querySelector('#yonex-guide').hidden = !entry;
@@ -130,7 +139,7 @@ function showReference(id) {
     }
 }
 
-const reviews = { YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
+const reviews = { VT_70: 'conflict', VT_72: 'verified', VT_76: 'verified', YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
     YY_76_V2: 'verified', YY_78: 'verified', YY_80: 'verified' };
 const reviewDots = { verified: '🟢', pending: '🟡', conflict: '🔴' };
 
@@ -152,7 +161,7 @@ function updatePreparation() {
     if (!option) return;
     const total = 13;
     // Round only the first portion to a half racket and assign the remainder.
-    const first = Math.round(total * firstShare[option.dataset.family] * 2) / 2;
+    const first = Math.round(total * (victorGuide[option.value] ? 0.55 : firstShare[option.dataset.family]) * 2) / 2;
     const onePiece = option.hasAttribute('data-short-long');
     const names = onePiece ? ['Short side', 'Long side'] : ['Mains', 'Crosses'];
     const mm = racketInput.valueAsNumber;
@@ -190,7 +199,9 @@ function showGuide(svg, id) {
     const codes = tieOffs[id].split(' ');
     const holes = [...currentPattern.labels.querySelectorAll('circle[r="25"]')];
     const roles = codes.length === 4 ? ['Mains', 'Mains', 'Cross', 'Cross'] : ['Short', 'Long'];
-    codes.forEach(([end, side, number], i) => {
+    codes.forEach((code, i) => {
+        const [end, side] = code;
+        const number = Number(code.slice(2));
         const top = end === 'T';
         const left = side === 'L';
         // Each original 2400 × 3200 drawing numbers outward from the centre.
@@ -200,14 +211,16 @@ function showGuide(svg, id) {
         const hole = row[number - 1];
         const label = roles[i] + ' · ' + (top ? 'Top ' : 'Bottom ') + (left ? 'left ' : 'right ') + number;
         const item = document.createElement('div');
-        item.textContent = label;
+        const prefix = { TR: 'A', BR: 'B', TL: 'C', BL: 'D' }[end + side];
+        item.textContent = victorGuide[id] ? label + ' (' + prefix + number + ')' : label;
+        if (i === 2 && ['VT_70', 'VT_80', 'VT_88'].includes(id)) item.textContent += ' ?';
         knots.append(item);
         const ring = document.createElementNS(svg.namespaceURI, 'circle');
         ring.setAttribute('cx', hole.getAttribute('cx'));
         ring.setAttribute('cy', hole.getAttribute('cy'));
         ring.setAttribute('r', '35');
         const title = document.createElementNS(svg.namespaceURI, 'title');
-        title.textContent = label;
+        title.textContent = item.textContent;
         ring.append(title);
         markers.append(ring);
     });
@@ -411,12 +424,14 @@ function filterPatterns() {
     const exactId = codeIndex.get(query.replaceAll(' ', '').replace(/^yonex/, ''));
     const results = [];
     for (const [code, name] of Object.entries(families)) {
-        for (const variant of (code === 'YY' ? yonexVariants : variants)) {
+        for (const variant of (code === 'YY' ? yonexVariants : code === 'VT' ? victorVariants : variants)) {
             const [count, version] = variant.split('_');
             if (holes.value && count !== holes.value) continue;
             const id = code + '_' + variant;
             if (exactId && id !== exactId) continue;
-            const title = name + ' · ' + count + ' holes' + (version ? ' · ' + version : '');
+            const suffix = version && version !== 'legacy' ? ' · ' + version : '';
+            const method = code === 'VT' ? (victorGuide[id] ? ' · Two pieces' : ' · Legacy one piece') : '';
+            const title = name + ' · ' + count + ' holes' + suffix + method;
             const match = matchPattern(id, title, name, query);
             if (!Number.isFinite(match.score)) continue;
             const review = reviewFor(id);
@@ -425,7 +440,7 @@ function filterPatterns() {
             option.dataset.name = title;
             option.setAttribute('aria-label', label + ', ' + review.label);
             option.dataset.family = code;
-            option.toggleAttribute('data-short-long', !['YY', 'ZZ'].includes(code));
+            option.toggleAttribute('data-short-long', !['YY', 'ZZ'].includes(code) && !victorGuide[id]);
             if (match.model) option.dataset.match = match.exact ? 'Model code matched · ' + match.model
                 : 'Possible match · ' + match.model + '. Check the full model code before stringing.';
             results.push({ option, ...match });
