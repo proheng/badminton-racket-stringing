@@ -32,7 +32,7 @@ const tieOffs = {
     VT_70: 'TL11 TR11 TR5 BR6', VT_72: 'BL7 BR7 BR9 TL6',
     VT_76: 'BL6 BR6 BL9 TL5', VT_80: 'BL6 BR6 BR5 TR6', VT_88: 'BL8 BR8 BL13 TL6',
     VT_72_legacy: 'BL8 TR6', VT_76_V1: 'BL8 TL6', VT_76_V2: 'BL8 TL5', VT_80_legacy: 'BL6 TR6',
-    LN_68: 'BR8 TR5', LN_72: 'BR8 TL6', LN_76: 'BR8 TR5', LN_80: 'BR6 TL6',
+    LN_68: 'BR8 TR5', LN_72: 'BR8 TL6', LN_76: 'BR8 TR5', LN_76_V2: 'BR8 TR5', LN_80: 'BR6 TL6',
     SZ_68: 'TR5 BL6', SZ_72: 'BL8 TR6', SZ_76: 'BL8 TL6', SZ_80: 'BR6 TL6',
     ZZ_68: 'BL8 BR8 BR6 TR5', ZZ_72: 'BL8 BR8 BL7 TL6', ZZ_76: 'BL8 BR8 BL7 TR5', ZZ_80: 'BL6 BR6 BL5 TL6',
     HBB_68: 'TR5 BL6', HBB_72: 'BL8 TR6', HBB_76: 'BL8 TL6', HBB_80: 'BR6 TL6',
@@ -112,9 +112,10 @@ const liningRoutes = {
     LN_68: 'Bottom 9 → 12, top 12 → 10, bottom 10. Start crosses at bottom left 9.',
     LN_72: 'Bottom 9 → 12, top 11 → 10, bottom 10. Start crosses at bottom left 9.',
     LN_76: 'Bottom 9 → 12, top 15 → 13, bottom 10. Start crosses at bottom left 9.',
+    LN_76_V2: 'Bottom 9 → 12, top 16 → 14, bottom 10. Start crosses at bottom left 9.',
     LN_80: 'Bottom 10 → 14, top 15 → 13, bottom 12. Start crosses at bottom left 8.',
 };
-const liningCrosses = { LN_68: 21, LN_72: 22, LN_76: 21, LN_80: 22 };
+const liningCrosses = { LN_68: 21, LN_72: 22, LN_76: 21, LN_76_V2: 21, LN_80: 22 };
 
 function showReference(id, family) {
     const bswLink = document.querySelector('#bsw-diagram');
@@ -124,7 +125,9 @@ function showReference(id, family) {
     document.querySelector("#lining-layout").hidden = !crosses;
     document.querySelector("#victor-layout").hidden = !id.startsWith('VT_');
     document.querySelector("#route").hidden = !yonexPatterns[id];
-    document.querySelector('#lining-guide').hidden = !crosses;
+    const songDiagram = id === 'LN_76_V2';
+    document.querySelector('#lining-guide').hidden = !crosses || songDiagram;
+    document.querySelector('#lining-song').hidden = !songDiagram;
     const drawing = document.querySelector('#lining-diagram');
     drawing.hidden = !crosses;
     if (!drawing.hidden) {
@@ -174,7 +177,7 @@ function showReference(id, family) {
 }
 
 const reviews = {
-    LN_68: 'independent', LN_72: 'independent', LN_76: 'independent', LN_80: 'independent',
+    LN_68: 'independent', LN_72: 'independent', LN_76: 'independent', LN_76_V2: 'independent', LN_80: 'independent',
     VT_70: 'verified', VT_72: 'verified', VT_76: 'verified', VT_80: 'verified', VT_88: 'verified',
     YY_68: 'verified', YY_72: 'verified', YY_76_V1: 'verified',
     YY_76_V2: 'verified', YY_78: 'verified', YY_80: 'verified' };
@@ -499,6 +502,7 @@ const families = {
     SZ: 'SZ', YY: 'Yonex', ZZ: 'ZZ', LN: 'Li-Ning', VT: 'Victor',
     HBB: 'Haribito Basic', HBP_V1: 'Haribito Professional V1', HBP_V2: 'Haribito Professional V2',
 };
+const liningVariants = ['68', '72', '76', '76_V2', '80'];
 const standardVariants = ['68', '72', '76', '80'];
 const yonexVariants = ['68', '72', '76_V1', '76_V2', '78', '80'];
 const codeIndex = new Map(Object.keys(yonexPatterns).flatMap(id =>
@@ -556,9 +560,10 @@ function searchWords(...values) {
 }
 
 function matchPattern(id, title, name, query) {
-    const words = searchWords(title, id, name, title.replace('holes', ''));
+    const searchId = id === 'LN_76' ? 'LN_76_V1' : id;
+    const words = searchWords(title, searchId, name, title.replace('holes', ''));
     const terms = query.split(' ');
-    if (terms.some(term => /^v[0-9]+$/.test(term) && !id.toLowerCase().split('_').includes(term))) return { score: Infinity };
+    if (terms.some(term => /^v[0-9]+$/.test(term) && !searchId.toLowerCase().split('_').includes(term))) return { score: Infinity };
     const compact = terms.join('');
     const score = fields => terms.reduce((sum, term) =>
         sum + Math.min(...fields.map(word => wordScore(term, word))), 0);
@@ -591,12 +596,12 @@ function filterPatterns(event) {
     const exactId = codeIndex.get(query.replaceAll(' ', '').replace(/^yonex/, ''));
     const results = [];
     for (const [code, name] of Object.entries(families)) {
-        for (const variant of (code === 'YY' ? yonexVariants : code === 'VT' ? victorVariants : standardVariants)) {
+        for (const variant of (code === 'YY' ? yonexVariants : code === 'VT' ? victorVariants : code === 'LN' ? liningVariants : standardVariants)) {
             const [count, version] = variant.split('_');
             if (holes.value && count !== holes.value) continue;
             const id = code + '_' + variant;
             if (exactId && id !== exactId) continue;
-            const suffix = version && version !== 'legacy' ? ' · ' + version : '';
+            const suffix = id === 'LN_76' ? ' · V1' : version && version !== 'legacy' ? ' · ' + version : '';
             const method = code === 'VT' ? (victorGuide[id] ? ' · Two pieces' : ' · Legacy one piece') : '';
             const title = t(name + ' · ' + count + ' holes' + suffix + method,
                 chineseBrands[code] + ' · ' + count + ' 孔' + suffix +

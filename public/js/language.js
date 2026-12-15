@@ -60,6 +60,7 @@ const language = (() => {
         'Check your exact model before stringing. Green covers the illustrated route and knots. Check model compatibility separately. String lengths are estimates.': '穿线前请核对球拍型号。绿灯仅表示走线和打结位置与参考图一致，仍需确认是否适用于该型号。线长为估算值。',
         'Yonex stringing instructions': '尤尼克斯穿线指南',
         'Best Stringer Worldwide · Li-Ning guide': 'Best Stringer Worldwide · 李宁穿线指南',
+        'Song’s Li-Ning 76-hole V2 diagram': 'Song 的李宁 76 孔 V2 穿线图',
         '(independent)': '（第三方）',
         'Best Stringer Worldwide provides an independent diagram. Confirm the hole numbers and tie-offs for your model.': '此图由第三方 Best Stringer Worldwide 提供。请按具体型号核对走线和打结孔。',
         'Li-Ning racket instructions': '李宁球拍使用说明',
@@ -97,7 +98,7 @@ const language = (() => {
         'Thank you to': '感谢', 'for creating': '创建了',
         ', the original website behind this viewer. Song drew the diagrams to help beginners follow string paths while learning to string a racket.': '，本站以此为基础。Song 绘制这些图是为了帮助初学者理解走线方法。',
         'This viewer adapts Song’s diagrams and notes with multilingual controls, pattern search, step-by-step playback and highlighted tie-off holes.': '本站改编了 Song 的图示和说明，提供中英文界面、穿线法搜索、分步播放和打结孔高亮显示。',
-        'for publishing stringing guides used in this viewer. Its interactive diagrams are the source for our SZ, ZZ, and Haribito Basic and Professional patterns, and an independent reference for our Li-Ning patterns.': '发布穿线指南。本站的 SZ、ZZ 和 Haribito 基础版、专业版均源自其交互图示，李宁穿线法亦参考了该第三方资料。',
+        'for publishing stringing guides used in this viewer. Its interactive diagrams are the source for our SZ, ZZ, and Haribito Basic and Professional patterns, and an independent reference for our Li-Ning patterns except 76-hole V2.': '发布穿线指南。本站的 SZ、ZZ 和 Haribito 基础版、专业版均源自其交互图示，除 76 孔 V2 外，李宁穿线法亦参考了该第三方资料。',
         'See the original': '查看原版', 'SZ guide and pattern selector': 'SZ 指南与穿线法选择器',
         'or the': '或', 'Li-Ning guide': '李宁指南', '.': '。',
         'Victor patterns': '胜利穿线法',
@@ -185,6 +186,6 @@ const yonexNotes = {
 };
 function liningRouteZh(id) {
     const path = {LN_68:'9 → 12，拍头 12 → 10，拍底 10', LN_72:'9 → 12，拍头 11 → 10，拍底 10',
-        LN_76:'9 → 12，拍头 15 → 13，拍底 10', LN_80:'10 → 14，拍头 15 → 13，拍底 12'}[id];
+        LN_76_V2:'9 → 12，拍头 16 → 14，拍底 10', LN_76:'9 → 12，拍头 15 → 13，拍底 10', LN_80:'10 → 14，拍头 15 → 13，拍底 12'}[id];
     return `拍底 ${path}。横线从左下 ${id === 'LN_80' ? 8 : 9} 号孔开始。`;
 }

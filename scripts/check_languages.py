@@ -31,7 +31,7 @@ def check(browser, url, locale, expected):
             page.locator("#next").evaluate("button => button.click()")
             assert "第" in page.inner_text("#step")
         for query, model in [("胜利 88孔", "VT_88"), ("NF-800P", "YY_78"),
-                             ("李寧 76", "LN_76"), ("尤尼克斯 72孔", "YY_72")]:
+                             ("李寧 76", "LN_76"), ("Li-Ning 76 V2", "LN_76_V2"), ("LN_76_V1", "LN_76"), ("尤尼克斯 72孔", "YY_72")]:
             page.fill("#search", query)
             page.locator("#suggestions [role=option]").first.click()
             assert page.input_value("#pattern") == model, query
