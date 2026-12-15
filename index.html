@@ -40,6 +40,23 @@
                     </details>
                     <strong>Tie-off holes</strong>
                     <div id="knots"></div>
+                    <section id="prep" aria-labelledby="prep-title">
+                        <strong id="prep-title">String preparation</strong>
+                        <table>
+                            <thead><tr><th scope="col">String</th><th scope="col">Metres</th><th scope="col">≈ Racket lengths</th></tr></thead>
+                            <tbody id="split"></tbody>
+                        </table>
+                        <label>Racket length (mm)
+                            <input id="racket-mm" type="number" inputmode="numeric" min="300" max="800" value="675">
+                        </label>
+                        <p id="conversion" aria-live="polite"></p>
+                        <details>
+                            <summary>How to measure</summary>
+                            <p>Measure from the handle butt to the top of the frame. Count full lengths and use the midpoint for a half.</p>
+                            <p id="piece-note"></p>
+                            <p>These splits are estimates. Check tensioner reach and knot allowance before cutting.</p>
+                        </details>
+                    </section>
                 </aside>
                 <div id="diagram"></div>
                 <fieldset id="progress" disabled>
