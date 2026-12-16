@@ -12,6 +12,11 @@ const showHorizontal = document.querySelector('#show-horizontal');
 const showLabels = document.querySelector('#show-labels');
 const showArrows = document.querySelector('#show-arrows');
 
+const defaultPattern = 'YY_76_V1';
+const patternStorageKey = 'racket.pattern';
+let lastPattern = defaultPattern;
+try { lastPattern = localStorage.getItem(patternStorageKey) || defaultPattern; } catch { /* Storage is optional. */ }
+
 let pendingLoad;
 let currentPattern;
 const guide = document.querySelector('#guide');
@@ -266,6 +271,7 @@ function reviewFor(id, family) {
 }
 
 const racketInput = document.querySelector('#racket-mm');
+const preparationRacketLengths = 14;
 
 function scaledPathLength({ path }, scaleX, scaleY) {
     // Scale the diagram's absolute move, line and Bézier coordinates before measuring the path.
@@ -309,20 +315,23 @@ function updatePreparation() {
     const lengthOf = path => scaledPathLength(path, scaleX, scaleY);
     const first = verticalPaths.reduce((sum, path) => sum + lengthOf(path), 0);
     const second = lengthOf(horizontalPath);
-    // Each separate piece has two free ends; each portion of a one-piece pattern has one.
-    // Allow 25 cm per end and round each portion up to the nearest 5 cm.
+    // Keep the existing preparation ratio, including the 25 cm per free end,
+    // 5 cm rounding and shared spare from the former 9.50 m target.
     const allowance = onePiece ? 25 : 50;
-    const minimum = [first, second].map(length => 5 * Math.ceil((100 * length + allowance) / 5));
+    const workingLengths = [first, second].map(length => 100 * length + allowance);
+    const minimum = workingLengths.map(cm => 5 * Math.ceil(cm / 5));
     const minimumTotal = minimum[0] + minimum[1];
-    const fits = minimumTotal <= 1000;
-    // Use at least 9.50 m for preparation, sharing any extra working length between the portions.
     const spare = Math.max(0, 950 - minimumTotal);
     const firstSpare = 5 * Math.floor(spare / 10);
-    const prepared = [minimum[0] + firstSpare, minimum[1] + spare - firstSpare, minimumTotal + spare];
-    const racketMM = racketInput.valueAsNumber;
+    const firstShare = (minimum[0] + firstSpare) / (minimumTotal + spare);
+
     const validRacket = racketInput.validity.valid;
-    const racketLengths = prepared.slice(0, 2).map(cm => Math.round(cm * 20 / racketMM) / 2);
-    racketLengths.push(racketLengths[0] + racketLengths[1]);
+    const totalMM = preparationRacketLengths * racketInput.valueAsNumber;
+    const firstMM = Math.round(totalMM * firstShare);
+    const preparedMM = [firstMM, totalMM - firstMM, totalMM];
+    const totalHundredths = preparationRacketLengths * 100;
+    const firstHundredths = Math.round(totalHundredths * firstShare);
+    const racketHundredths = [firstHundredths, totalHundredths - firstHundredths, totalHundredths];
     for (const [i, length] of [first, second, first + second].entries()) {
         const row = body.insertRow();
         const heading = document.createElement('th');
@@ -330,12 +339,17 @@ function updatePreparation() {
         heading.textContent = stringLabel(names[i] ?? 'Total');
         row.append(heading);
         row.insertCell().textContent = length.toFixed(2) + t(' m', ' 米');
-        row.insertCell().textContent = fits ? (prepared[i] / 100).toFixed(2) + t(' m', ' 米') : '—';
-        row.insertCell().textContent = fits && validRacket ? racketLengths[i] : '—';
+        row.insertCell().textContent = validRacket ? (preparedMM[i] / 1000).toFixed(3) + t(' m', ' 米') : '—';
+        row.insertCell().textContent = validRacket ? racketHundredths[i] / 100 : '—';
     }
-    conversion.textContent = fits
-        ? (validRacket ? '' : t('Enter a racket length of 300–800 mm to see the conversion.', '请输入 300–800 毫米之间的拍长以换算。'))
-        : t('The drawn route plus working allowance will not fit in 10 m at these dimensions.', '按当前尺寸计算，走线加预留长度已超过 10 米。');
+    if (!validRacket) {
+        conversion.textContent = t('Enter a racket length of 300–800 mm to see the conversion.', '请输入 300–800 毫米之间的拍长以换算。');
+    } else {
+        const needsMore = workingLengths.some((cm, i) => preparedMM[i] < cm * 10);
+        conversion.textContent = needsMore
+            ? t('This split may leave less than 25 cm per free end for tensioning and knots.', '按此比例备线，每个自由线头用于拉线和打结的预留长度可能不足 25 厘米。')
+            : '';
+    }
 }
 racketInput.addEventListener('input', updatePreparation);
 
@@ -430,6 +444,10 @@ async function loadPattern() {
         status.textContent = t("No matches. Change your search or hole count.", '未找到匹配项，请更换关键词或孔数。');
         return;
     }
+    if (option.value !== lastPattern) {
+        lastPattern = option.value;
+        try { localStorage.setItem(patternStorageKey, lastPattern); } catch { /* Session only. */ }
+    }
     const shortLong = option.hasAttribute('data-short-long');
     const leftRight = shortLong && bswFamilies[option.dataset.family];
     const leftLabel = leftRight ? 'Left string' : shortLong ? 'Short-side' : 'Mains';
@@ -499,7 +517,7 @@ async function loadPattern() {
 const search = document.querySelector('#search');
 const holes = document.querySelector('#holes');
 const families = {
-    SZ: 'SZ', YY: 'Yonex', ZZ: 'ZZ', LN: 'Li-Ning', VT: 'Victor',
+    YY: 'Yonex', VT: 'Victor', LN: 'Li-Ning', SZ: 'SZ', ZZ: 'ZZ',
     HBB: 'Haribito Basic', HBP_V1: 'Haribito Professional V1', HBP_V2: 'Haribito Professional V2',
 };
 const liningVariants = ['68', '72', '76', '76_V2', '80'];
@@ -590,7 +608,7 @@ function showMatch() {
 }
 
 function filterPatterns(event) {
-    const previous = pattern.value || 'SZ_76';
+    const previous = pattern.value || lastPattern;
     const query = normalize(search.value);
     // A hole filter must never substitute a near match for a known model code.
     const exactId = codeIndex.get(query.replaceAll(' ', '').replace(/^yonex/, ''));
@@ -632,7 +650,11 @@ function filterPatterns(event) {
     renderSuggestions(visible, query);
     pattern.options.length = 0;
     pattern.append(...visible.map(result => result.option));
-    if (visible.some(result => (event?.type === 'viewerlanguage' || result.score === best) && result.option.value === previous)) pattern.value = previous;
+    if (visible.some(result => (event?.type === 'viewerlanguage' || result.score === best) && result.option.value === previous)) {
+        pattern.value = previous;
+    } else if (!query && !holes.value) {
+        pattern.value = defaultPattern;
+    }
     pattern.disabled = !pattern.length;
     document.querySelector('#count').textContent = t('Stringing pattern (' + pattern.length + ')', `穿线法（${pattern.length}）`);
     showMatch();
