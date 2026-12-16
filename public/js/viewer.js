@@ -271,7 +271,7 @@ function reviewFor(id, family) {
 }
 
 const racketInput = document.querySelector('#racket-mm');
-const preparationRacketLengths = 13;
+const preparationRacketLengths = 14;
 
 function scaledPathLength({ path }, scaleX, scaleY) {
     // Scale the diagram's absolute move, line and Bézier coordinates before measuring the path.

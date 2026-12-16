@@ -77,7 +77,7 @@ const language = (() => {
         'Rackets': '拍长倍数',
         'Racket length (mm)': '球拍全长（毫米）',
         'How to measure': '如何测量',
-        'Measure racket length from the handle butt to the top of the frame. Prepare uses 13 racket lengths in total and divides that length using the pattern’s string split. Use the Prepare column for cut lengths in metres.': '从拍柄底端量到拍框顶端即为一拍长。备线总长为 13 个拍长，按穿线法的比例分配。剪线时请以“备线长度”一栏的米数为准。',
+        'Measure racket length from the handle butt to the top of the frame. Prepare uses 14 racket lengths in total and divides that length using the pattern’s string split. Use the Prepare column for cut lengths in metres.': '从拍柄底端量到拍框顶端即为一拍长。备线总长为 14 个拍长，按穿线法的比例分配。剪线时请以“备线长度”一栏的米数为准。',
         'Route estimates the string path on a 195 × 250 mm grommet layout. Check that the string reaches your tensioner before cutting.': '图示线长按线孔跨度 195 × 250 毫米估算。剪线前请确认余线能到达拉线机夹头。',
         'Path walkthrough': '分步穿线',
         'Back': '上一步', 'Next': '下一步', 'Play': '播放', 'Reset': '重置',
