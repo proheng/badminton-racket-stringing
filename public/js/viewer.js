@@ -323,7 +323,11 @@ function updatePreparation() {
     const minimumTotal = minimum[0] + minimum[1];
     const spare = Math.max(0, 950 - minimumTotal);
     const firstSpare = 5 * Math.floor(spare / 10);
-    const firstShare = (minimum[0] + firstSpare) / (minimumTotal + spare);
+    const isYonex = option.dataset.family === 'YY';
+    document.querySelector('#route-estimate').hidden = isYonex;
+    document.querySelector('#yonex-estimate').hidden = !isYonex;
+    const firstShare = isYonex ? 7.5 / preparationRacketLengths
+        : (minimum[0] + firstSpare) / (minimumTotal + spare);
 
     const validRacket = racketInput.validity.valid;
     const totalMM = preparationRacketLengths * racketInput.valueAsNumber;

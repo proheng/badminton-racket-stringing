@@ -22,7 +22,7 @@ const language = (() => {
     let locale = preferred();
     // Character pairs for the Chinese vocabulary used by the viewer.
     const traditional = new Map(`
-        弹彈 会會 异異 与與 专專 业業 两兩 个個 为為 于於 仅僅 从從 优優 体體 侧側
+        经經 弹彈 会會 异異 与與 专專 业業 两兩 个個 为為 于於 仅僅 从從 优優 体體 侧側
         关關 册冊 写寫 则則 创創 别別 动動 区區 单單 厂廠 参參 发發
         变變 号號 后後 哔嗶 国國 图圖 圆圓 备備 头頭 夹夾 学學 宁寧
         实實 对對 将將 层層 帮幫 并並 应應 开開 当當 总總 择擇 换換
@@ -71,6 +71,7 @@ const language = (() => {
         'Best Stringer Worldwide · reference diagram (SVG)': 'Best Stringer Worldwide · 参考图（SVG）',
         'Tie-off holes': '打结孔',
         'We estimate string lengths from the illustrated route. The amount you need may vary with racket size, string elasticity and your stringing machine.': '本站根据图示走线估算线长。所需线长会因球拍尺寸、球线弹性和穿线机而异。',
+        'We use 7.5 racket lengths for mains and 6.5 for crosses based on stringing experience. Yonex’s guide does not specify a cutting ratio. Check that both pieces reach your tensioner before cutting.': '根据穿线经验，竖线备 7.5 个拍长，横线备 6.5 个拍长。尤尼克斯指南未指定备线比例。剪线前请确认两段线均能拉到拉线机夹头。',
         'String preparation': '备线长度',
         'String': '球线',
         'Route': '图示线长',
